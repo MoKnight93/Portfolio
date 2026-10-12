@@ -189,7 +189,7 @@
     else window.addEventListener("load", () => idle(startLotties), { once: true });
 
     // Big background photos are switched on by a class once their section is close.
-    [".About .board", ".heroes", ".remarkable"].forEach((selector) => {
+    [".About .board", ".remarkable"].forEach((selector) => {
       const el = document.querySelector(selector);
       if (el) whenNear(el, () => el.classList.add("bg-ready"), "500px");
     });
@@ -964,7 +964,7 @@
       {
         src: "./Assets/Images/Collectibles/spidercamera.png",
         sectionClass: ".skills",
-        left: "0%",
+        left: "-8%",
         top: "50%",
       },
       {
@@ -1048,7 +1048,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Memory Game Section
+  // Memory Section
   // ---------------------------------------------------------------------------
   {
     whenNear(document.querySelector("#cards-grid"), async () => {
@@ -2464,514 +2464,716 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Hero Section
+  // Game Section
   // ---------------------------------------------------------------------------
   {
-    whenNear(document.querySelector(".heroes"), async () => {
-      const CFG = {
-        defaults: ["batman", "joker"], // P1 and P2 when the page opens
-        viewerSrc:
-          "https://ajax.googleapis.com/ajax/libs/model-viewer/4.2.0/model-viewer.min.js",
-        edge: 10, // K.O. odds: higher = stats matter more, 0 = pure coin flip
-        minRound: 900, // ms between pressing Fight and the K.O.
-      };
+    (function () {
+      "use strict";
 
-      // id, name, model, portrait, color (card), accent (HUD), stats, bio
-      const M = "./Assets/Models/",
-        P = "./Assets/Images/Model Portraits/";
-      const HEROES = [
-        {
-          id: "spiderman",
-          name: "Spider Man",
-          model: M + "spider_man__marvel_rivals.glb",
-          portrait: P + "img_spider-man.png",
-          color: "#0D92F4",
-          accent: "#38a8ff",
-          stats: { str: 1110, abl: 1170, def: 1050, hp: 1080 },
-          bio: "A quick-witted acrobat who swings through the city on web-lines and spider-sense.",
-        },
-        {
-          id: "venom",
-          name: "Venom",
-          model: M + "venom__marvel_rivals.glb",
-          portrait: P + "img_venom.png",
-          color: "#5d6b78",
-          accent: "#c9d4df",
-          stats: { str: 1170, abl: 1120, def: 1120, hp: 1150 },
-          bio: "A symbiote-bonded brute with monstrous strength and a hunger for vengeance.",
-        },
-        {
-          id: "joker",
-          name: "Joker",
-          model: M + "joker_textured_rigged.glb",
-          portrait: P + "Injustice2TheJokerLastLaugh.webp",
-          color: "#8738ae",
-          accent: "#b46be0",
-          stats: { str: 920, abl: 1140, def: 940, hp: 1000 },
-          bio: "An unpredictable mastermind who turns chaos and theatrical madness into a weapon.",
-        },
-        {
-          id: "batman",
-          name: "Batman",
-          model: M + "batman_-_arkham_origins_rigged.glb",
-          portrait: P + "Injustice2BatmanArkhamKnight.webp",
-          color: "#243642",
-          accent: "#6aa7d8",
-          stats: { str: 1020, abl: 1160, def: 1040, hp: 1040 },
-          bio: "A brooding vigilante who turns fear, intellect and martial mastery into justice.",
-        },
-        {
-          id: "thor",
-          name: "Thor",
-          model: M + "thor__marvel_rivals.glb",
-          portrait: P + "img_thor.png",
-          color: "#789d40",
-          accent: "#a6dc4c",
-          stats: { str: 1190, abl: 1150, def: 1160, hp: 1180 },
-          bio: "The God of Thunder, wielding Mjolnir and lightning to crush any threat.",
-        },
-        {
-          id: "strange",
-          name: "Doctor Strange",
-          model: M + "doctor_strange__marvel_rivals.glb",
-          portrait: P + "img_doctor-strange.png",
-          color: "#7b2d2d",
-          accent: "#f0b13a",
-          stats: { str: 960, abl: 1195, def: 1080, hp: 1060 },
-          bio: "The Sorcerer Supreme, bending reality with mystic arts to guard the multiverse.",
-        },
-        {
-          id: "wolverine",
-          name: "Wolverine",
-          model: M + "wolverine_-_marvel_rivals_-_animated.glb",
-          portrait: P + "img_deadpool-wolverine.png",
-          color: "#b9b22b",
-          accent: "#f2d43a",
-          stats: { str: 1100, abl: 1150, def: 1140, hp: 1130 },
-          bio: "A relentless survivor with adamantium claws and a healing factor.",
-        },
-        {
-          id: "deadpool",
-          name: "Deadpool",
-          model: M + "deadpool_movie_model.glb",
-          portrait: P + "img_deadpool.png",
-          color: "#a52b2b",
-          accent: "#ff5a5f",
-          stats: { str: 1060, abl: 1130, def: 1160, hp: 1100 },
-          bio: "An unkillable mercenary whose wit, blades and healing factor never quit.",
-        },
-        {
-          id: "blackpanther",
-          name: "Black Panther",
-          model: M + "black_panther_-_marvel_rivals_-_animated.glb",
-          portrait: P + "img_black-panther.png",
-          color: "#3b2a5e",
-          accent: "#b08cff",
-          stats: { str: 1090, abl: 1150, def: 1110, hp: 1090 },
-          bio: "The king of Wakanda, striking with vibranium claws and feline agility.",
-        },
-        {
-          id: "hulk",
-          name: "Hulk",
-          model: M + "hulk_-_marvel_rivals.glb",
-          portrait: P + "img_bruce-banner.png",
-          color: "#2f7a3a",
-          accent: "#69e07a",
-          stats: { str: 1200, abl: 1050, def: 1180, hp: 1200 },
-          bio: "Unstoppable gamma-powered fury: the angrier he gets, the stronger he gets.",
-        },
-        {
-          id: "captainamerica",
-          name: "Captain America",
-          model: M + "marvel_rivals_-_captain_america.glb",
-          portrait: P + "img_captain-america.png",
-          color: "#1b3a6b",
-          accent: "#e5484d",
-          stats: { str: 1120, abl: 1090, def: 1170, hp: 1140 },
-          bio: "The super-soldier who leads from the front with an unbreakable shield and will.",
-        },
-        {
-          id: "daredevil",
-          name: "Daredevil",
-          model: M + "daredevil_-_marvel_rivals.glb",
-          portrait: P + "img_daredevil.png",
-          color: "#7a1414",
-          accent: "#ff3b3b",
-          stats: { str: 1030, abl: 1140, def: 1000, hp: 1020 },
-          bio: "The blind lawyer of Hell's Kitchen, fighting by radar sense, batons and stubborn courage.",
-        },
-        {
-          id: "gambit",
-          name: "Gambit",
-          model: M + "gambit_-_marvel_rivals.glb",
-          portrait: P + "img_gambit.png",
-          color: "#6a2f4f",
-          accent: "#ff6b9d",
-          stats: { str: 950, abl: 1160, def: 940, hp: 990 },
-          bio: "A Cajun thief who charges ordinary playing cards with kinetic energy and throws them like grenades.",
-        },
-        {
-          id: "humantorch",
-          name: "Human Torch",
-          model: M + "human_torch_-_marvel_rivals.glb",
-          portrait: P + "img_human-torch.png",
-          color: "#d9531e",
-          accent: "#ffb347",
-          stats: { str: 970, abl: 1170, def: 960, hp: 1010 },
-          bio: "Johnny Storm, the Fantastic Four's fireball, blazing through the sky and burning hotter each second.",
-        },
-        {
-          id: "moonknight",
-          name: "Moon Knight",
-          model: M + "moon_knight.glb",
-          portrait: P + "img_fist-of-vengeance.png",
-          color: "#9aa1b5",
-          accent: "#f1f3ff",
-          stats: { str: 1050, abl: 1120, def: 1030, hp: 1060 },
-          bio: "Marc Spector, a mercenary bound to the moon god Khonshu, fighting by moonlight with crescent blades.",
-        },
-        {
-          id: "mrfantastic",
-          name: "Mr. Fantastic",
-          model: M + "mr_fantastic__-_marvel_rivals.glb",
-          portrait: P + "img_mister-fantastic.png",
-          color: "#1c5fa8",
-          accent: "#66c4ff",
-          stats: { str: 980, abl: 1180, def: 1070, hp: 1040 },
-          bio: "Reed Richards, a genius who stretches his body into any shape to outsmart his enemies.",
-        },
-        {
-          id: "thething",
-          name: "The Thing",
-          model: M + "the_thing_-_marvel_rivals.glb",
-          portrait: P + "img_the-thing.png",
-          color: "#b5651d",
-          accent: "#ffa64d",
-          stats: { str: 1180, abl: 960, def: 1190, hp: 1170 },
-          bio: "Ben Grimm, the Fantastic Four's rock-skinned powerhouse, who lets his fists do the talking.",
-        },
-        {
-          id: "wintersoldier",
-          name: "Winter Soldier",
-          model: M + "winter_soldier_-_catws_mcu.glb",
-          portrait: P + "img_winter-soldier.png",
-          color: "#3b3f47",
-          accent: "#9fb3c8",
-          stats: { str: 1080, abl: 1090, def: 1050, hp: 1070 },
-          bio: "Bucky Barnes, a brainwashed assassin turned ally, with a metal arm and a lifetime of combat skill.",
-        },
+      const CFG = { max: 3, dmgScale: 0.28, spread: 0.6, miss: 0.1, crit: 0.15, critMul: 1.8, armor: 2500 };
+
+      // real teams, a hero can be in several. Only the strongest bonus on a side counts. boost = extra power for 2 / 3 members together
+      const SYNERGY = [
+        { name: "Fantastic Four", members: ["mrfantastic", "humantorch", "thething"], boost: { 2: 0.04, 3: 0.08 } },
+        { name: "Avengers", members: ["captainamerica", "ironman", "thor", "hulk", "hawkeye", "spiderman", "blackpanther", "strange", "wintersoldier"], boost: { 2: 0.03, 3: 0.06 } },
+        { name: "West Coast Avengers", members: ["ironman", "hawkeye", "moonknight"], boost: { 2: 0.03, 3: 0.06 } },
+        { name: "X-Men", members: ["wolverine", "cyclops", "gambit"], boost: { 2: 0.04, 3: 0.08 } },
+        { name: "X-Force", members: ["wolverine", "deadpool"], boost: { 2: 0.04 } },
+        { name: "Guardians of the Galaxy", members: ["rocket", "groot"], boost: { 2: 0.04 } },
+        { name: "Asgardians", members: ["thor", "loki"], boost: { 2: 0.04 } },
+        { name: "Cap & Bucky", members: ["captainamerica", "wintersoldier"], boost: { 2: 0.04 } },
+        { name: "Justice League", members: ["batman", "superman", "flash", "greenlantern", "cyborg"], boost: { 2: 0.03, 3: 0.06 } },
+        { name: "Teen Titans", members: ["nightwing", "cyborg", "robin"], boost: { 2: 0.04, 3: 0.08 } },
+        { name: "Bat Family", members: ["batman", "nightwing", "robin"], boost: { 2: 0.04, 3: 0.08 } },
+        { name: "Earthrealm Defenders", members: ["raiden", "liukang", "kunglao", "johnnycage", "kenshi", "scorpion", "subzero"], boost: { 2: 0.03, 3: 0.06 } },
+        { name: "Shaolin Monks", members: ["liukang", "kunglao"], boost: { 2: 0.04 } },
       ];
 
-      const STATS = [
-        { key: "str", label: "STR", name: "Strength", icon: "heroes-i-str" },
-        { key: "abl", label: "ABL", name: "Ability", icon: "heroes-i-abl" },
-        { key: "def", label: "DEF", name: "Defense", icon: "heroes-i-def" },
-        { key: "hp", label: "HP", name: "Health", icon: "heroes-i-hp" },
-      ];
-
-      const section = document.querySelector(".heroes");
-      const arena = document.querySelector(".heroes .arena");
-      if (arena && HEROES.length) init(section, arena);
-
-      function init(section, arena) {
-        // Every selector below is a full path from .heroes, so nothing else on the page can match it.
-        const A = ".heroes .arena";
-        const $ = (sel) => document.querySelector(sel);
-        const frames = (n, cb) =>
-          requestAnimationFrame(() => (n > 1 ? frames(n - 1, cb) : cb()));
-        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        const other = (side) => (side === "left" ? "right" : "left");
-        const total = (h) =>
-          STATS.reduce((sum, s) => sum + (h.stats[s.key] || 0), 0);
-
-        // ------------------------------------------------ loading (the heavy part)
-        // model-viewer (+ three.js) and the .glb files are only fetched when the section is near the screen,
-        // after the page has finished loading and the browser is idle. Left model first, then right.
-        let libPromise = null;
-        const loadLib = () =>
-          (libPromise ||= import(CFG.viewerSrc)
-            .then(() => true)
-            .catch((err) => {
-              console.warn(
-                "model-viewer failed to load; showing portraits only.",
-                err,
-              );
-              return false;
-            }));
-
-        const pageIdle = new Promise((resolve) => {
-          const idle = () =>
-            "requestIdleCallback" in window
-              ? requestIdleCallback(() => resolve(), { timeout: 3000 })
-              : setTimeout(resolve, 300);
-          document.readyState === "complete"
-            ? idle()
-            : window.addEventListener("load", idle, { once: true });
+      function synergyOf(team) {
+        let best = null;
+        SYNERGY.forEach((s) => {
+          const n = team.filter((h) => s.members.includes(h.id)).length;
+          const b = s.boost[n];
+          if (b && (!best || b > best.boost)) best = { name: s.name, boost: b, count: n, size: s.members.length };
         });
+        return best;
+      }
 
-        // ------------------------------------------------ HUD
-        const createHud = (path) => {
-          const nameEl = $(`${path} .name .nm`),
-            bioEl = $(`${path} .bio`),
-            list = $(`${path} .stats`);
-          list.innerHTML = STATS.map(
-            (s) =>
-              `<li title="${s.name}"><span class="head"><svg aria-hidden="true"><use href="#${s.icon}"/></svg>${s.label}</span><b class="val">0</b></li>`,
-          ).join("");
-          const vals = [...list.querySelectorAll(".val")];
-          const icons = [...list.querySelectorAll("svg")];
-          return (hero) => {
-            nameEl.textContent = hero.name;
-            bioEl.textContent = hero.bio || "";
-            list.style.borderBottomColor = hero.accent;
-            icons.forEach((i) => (i.style.fill = hero.accent));
-            STATS.forEach(
-              (s, i) => (vals[i].textContent = hero.stats[s.key] || 0),
-            );
-          };
-        };
+      // every team the heroes form together (the Team Dex counts all of them)
+      function matchesOf(team) {
+        const out = [];
+        SYNERGY.forEach((s) => {
+          const n = team.filter((h) => s.members.includes(h.id)).length;
+          if (s.boost[n]) out.push({ name: s.name, boost: s.boost[n], count: n, size: s.members.length });
+        });
+        return out;
+      }
 
-        // ------------------------------------------------ slot = one fighter + one <model-viewer>. No animation at all: the model shows its own rest pose (T-pose / A-pose).
-        const createSlot = (path) => {
-          const fighter = $(path);
-          const viewer = $(`${path} .mv`);
-          const ghost = $(`${path} .ghost`);
-          const ghostImg = $(`${path} .ghost img`);
-          let hero = null,
-            awake = false,
-            epoch = 0,
-            resolveLoad = () => {};
+      function powerOf(h) {
+        return h.stats.str * 0.55 + h.stats.abl * 0.45;
+      }
 
-          const reveal = (e) =>
-            frames(2, () => {
-              if (e === epoch) fighter.classList.add("ready");
-            }); // only once a real frame exists
+      function fighter(h, boost) {
+        const m = 1 + boost;
+        const max = Math.round(h.stats.hp * m);
+        return { hero: h, max: max, hp: max, power: powerOf(h) * m, def: h.stats.def * m };
+      }
 
-          const reset = () => {
-            epoch++;
-            fighter.classList.remove("ready", "is-loser");
-          };
+      function strike(x, y, rnd) {
+        if (rnd() < CFG.miss) return { dmg: 0, kind: "miss" };
+        const crit = rnd() < CFG.crit;
+        let d = x.power * CFG.dmgScale * (CFG.armor / (CFG.armor + y.def));
+        d *= 1 - CFG.spread / 2 + rnd() * CFG.spread;
+        if (crit) d *= CFG.critMul;
+        d = Math.max(1, Math.round(d));
+        y.hp = Math.max(0, y.hp - d);
+        return { dmg: d, kind: crit ? "crit" : "hit" };
+      }
 
-          viewer.addEventListener("load", () => {
-            if (hero && viewer.getAttribute("src") === hero.model)
-              reveal(epoch); // ignore stale loads
-            resolveLoad();
-          });
-          viewer.addEventListener("error", () => {
-            console.warn(`Could not load model: ${hero && hero.model}`);
-            resolveLoad();
-          });
-
-          const load = () => {
-            reset();
-            viewer.setAttribute("alt", `3D model of ${hero.name}`);
-            viewer.setAttribute("camera-orbit", "0deg 84deg 105%");
-            const loaded = new Promise((res) => {
-              resolveLoad = res;
-              setTimeout(res, 20000);
-            });
-            viewer.setAttribute("src", hero.model);
-            return loaded;
-          };
-
-          return {
-            set(next) {
-              hero = next;
-              ghost.style.background = hero.color;
-              ghostImg.src = hero.portrait || "";
-              if (awake) load();
-              else reset();
-            },
-            wake() {
-              awake = true;
-              return hero ? load() : Promise.resolve();
-            },
-            sleep() {
-              awake = false;
-              reset();
-              viewer.removeAttribute("src");
-            }, // frees the model and its GPU memory
-            loser(on) {
-              fighter.classList.toggle("is-loser", on);
-            },
-          };
-        };
-
-        // ------------------------------------------------ setup
-        const huds = {
-          left: createHud(`${A} .stage .hud-left`),
-          right: createHud(`${A} .stage .hud-right`),
-        };
-        const slots = {
-          left: createSlot(`${A} .stage .fighter-left`),
-          right: createSlot(`${A} .stage .fighter-right`),
-        };
-        const picks = { left: null, right: null };
-        const tiles = new Map();
-        const sideButtons = [
-          ...document.querySelectorAll(`${A} .dock .versus-bar .pbtn`),
-        ];
-        const fightBtn = $(`${A} .dock .versus-bar .fight-btn`);
-        const status = $(`${A} .heroes__sr`);
-        const ko = $(`${A} .stage .ko`);
-        let active = "left";
-        let busy = false;
-
-        const paint = () =>
-          tiles.forEach((tile, hero) => {
-            tile.toggleAttribute("data-p1", picks.left === hero);
-            tile.toggleAttribute("data-p2", picks.right === hero);
-            tile.setAttribute(
-              "aria-disabled",
-              String(picks.left === hero || picks.right === hero),
-            ); // a picked hero can't be pressed again
-          });
-
-        const setActive = (side) => {
-          active = side;
-          arena.dataset.active = side;
-          sideButtons.forEach((b) =>
-            b.setAttribute("aria-pressed", String(b.dataset.side === side)),
-          );
-          paint();
-        };
-
-        const clearResult = () => {
-          delete arena.dataset.result;
-          ko.hidden = true;
-          slots.left.loser(false);
-          slots.right.loser(false);
-        };
-
-        const assign = (side, hero) => {
-          picks[side] = hero;
-          huds[side](hero);
-          slots[side].set(hero);
-        };
-
-        const choose = (hero) => {
-          if (busy || picks.left === hero || picks.right === hero) return;
-          const side = active;
-          clearResult();
-          assign(side, hero);
-          setActive(other(side));
-          if (status)
-            status.textContent = `${side === "left" ? "Player 1" : "Player 2"}: ${hero.name}`;
-        };
-
-        const roster = $(`${A} .dock .roster`);
-        const fragment = document.createDocumentFragment();
-        HEROES.forEach((hero) => {
-          const tile = document.createElement("button");
-          tile.type = "button";
-          tile.className = "tile";
-          tile.title = hero.name;
-          tile.setAttribute("aria-label", hero.name);
-          tile.style.background = hero.color;
-          tile.innerHTML =
-            '<span class="tab p1">P1</span><span class="tab p2">P2</span>';
-          if (hero.portrait) {
-            const img = new Image();
-            img.alt = "";
-            img.width = 300;
-            img.height = 400;
-            img.loading = "lazy";
-            img.decoding = "async";
-            img.src = hero.portrait;
-            tile.appendChild(img);
+      // extraB = extra stat boost for team B on top of its team bonus (used by the harder run levels)
+      function simulate(teamA, teamB, rnd, extraB) {
+        const sa = synergyOf(teamA), sb = synergyOf(teamB);
+        const fa = teamA.map((h) => fighter(h, sa ? sa.boost : 0)), fb = teamB.map((h) => fighter(h, (sb ? sb.boost : 0) + (extraB || 0)));
+        const duels = [];
+        let ia = 0, ib = 0;
+        while (ia < fa.length && ib < fb.length) {
+          const a = fa[ia], b = fb[ib], rounds = [];
+          while (a.hp > 0 && b.hp > 0) {
+            const order = rnd() < 0.5 ? [["a", a, b], ["b", b, a]] : [["b", b, a], ["a", a, b]];
+            const round = [];
+            for (const [side, x, y] of order) {
+              if (a.hp <= 0 || b.hp <= 0) break;
+              const r = strike(x, y, rnd);
+              round.push({ side: side, dmg: r.dmg, kind: r.kind, hpAfter: y.hp });
+            }
+            rounds.push(round);
           }
-          tile.addEventListener("click", () => choose(hero));
-          tiles.set(hero, tile);
-          fragment.appendChild(tile);
+          const winner = a.hp > 0 ? "a" : "b";
+          duels.push({ a: ia, b: ib, rounds: rounds, winner: winner, winnerHp: Math.round(((winner === "a" ? a : b).hp / (winner === "a" ? a : b).max) * 100) });
+          if (a.hp <= 0) ia++; else ib++;
+        }
+        return { fa: fa, fb: fb, sa: sa, sb: sb, duels: duels, winner: ia < fa.length ? "a" : "b" };
+      }
+
+      // ----- the 10 match run: every few wins the enemy gets bigger and stronger -----
+      const RUN = { length: 10 };
+      const LEVELS = [
+        { from: 1, name: "Normal", boost: 0, min: 1, max: 2 },
+        { from: 5, name: "Hard", boost: 0.04, min: 2, max: 3 },
+        { from: 7, name: "Harder", boost: 0.07, min: 3, max: 3 },
+        { from: 9, name: "Legendary", boost: 0.11, min: 3, max: 3 },
+      ];
+      const BOSS = { name: "Final Boss", boost: 0.12, min: 3, max: 3, boss: true };
+
+      function levelOf(match) {
+        let lv = LEVELS[0];
+        LEVELS.forEach((l) => { if (match >= l.from) lv = l; });
+        if (match === RUN.length) return BOSS;
+        if (match > RUN.length) return { name: "Endless", boost: BOSS.boost + 0.03 * (match - RUN.length), min: 3, max: 3 };
+        return lv;
+      }
+
+      // the enemy never includes your own heroes. The final boss is the 3 strongest heroes you did not pick.
+      function enemyFor(match, mine, rnd) {
+        const lv = levelOf(match);
+        const pool = HEROES.filter((h) => !mine.includes(h));
+        const team = lv.boss
+          ? pool.slice().sort((x, y) => powerOf(y) - powerOf(x)).slice(0, 3)
+          : pool.slice().sort(() => rnd() - 0.5).slice(0, lv.min + Math.floor(rnd() * (lv.max - lv.min + 1)));
+        return { team: team, boost: lv.boost };
+      }
+
+      const P = "./Assets/Images/Model Portraits/";
+      // id, name, portrait, color, stats.
+      // STR = offensive power, ABL = skill and powers, DEF = durability, HP = stamina and regeneration (measured against how strong each one is in the comics, films and games)
+      const HEROES = [
+        { id: "spiderman", name: "Spider Man", portrait: P + "img_spider-man.png", color: "#0D92F4", stats: { str: 1080, abl: 1130, def: 1000, hp: 1040 } },
+        { id: "venom", name: "Venom", portrait: P + "img_venom.png", color: "#5d6b78", stats: { str: 1180, abl: 1080, def: 1120, hp: 1150 } },
+        { id: "joker", name: "Joker", portrait: P + "Injustice2TheJokerLastLaugh.webp", color: "#8738ae", stats: { str: 800, abl: 1000, def: 820, hp: 860 } },
+        { id: "batman", name: "Batman", portrait: P + "Injustice2BatmanArkhamKnight.webp", color: "#243642", stats: { str: 960, abl: 1130, def: 960, hp: 980 } },
+        { id: "thor", name: "Thor", portrait: P + "img_thor.png", color: "#789d40", stats: { str: 1200, abl: 1190, def: 1180, hp: 1200 } },
+        { id: "strange", name: "Doctor Strange", portrait: P + "img_doctor-strange.png", color: "#7b2d2d", stats: { str: 1100, abl: 1240, def: 1120, hp: 1080 } },
+        { id: "wolverine", name: "Wolverine", portrait: P + "img_deadpool-wolverine.png", color: "#b9b22b", stats: { str: 1060, abl: 1140, def: 1100, hp: 1150 } },
+        { id: "deadpool", name: "Deadpool", portrait: P + "img_deadpool.png", color: "#a52b2b", stats: { str: 960, abl: 1070, def: 990, hp: 1150 } },
+        { id: "blackpanther", name: "Black Panther", portrait: P + "img_black-panther.png", color: "#3b2a5e", stats: { str: 1040, abl: 1150, def: 1060, hp: 1040 } },
+        { id: "hulk", name: "Hulk", portrait: P + "img_bruce-banner.png", color: "#2f7a3a", stats: { str: 1250, abl: 1000, def: 1220, hp: 1250 } },
+        { id: "captainamerica", name: "Captain America", portrait: P + "img_captain-america.png", color: "#1b3a6b", stats: { str: 1050, abl: 1090, def: 1120, hp: 1070 } },
+        { id: "daredevil", name: "Daredevil", portrait: P + "img_daredevil.png", color: "#7a1414", stats: { str: 960, abl: 1050, def: 940, hp: 970 } },
+        { id: "gambit", name: "Gambit", portrait: P + "img_gambit.png", color: "#6a2f4f", stats: { str: 960, abl: 1050, def: 860, hp: 900 } },
+        { id: "humantorch", name: "Human Torch", portrait: P + "img_human-torch.png", color: "#d9531e", stats: { str: 1010, abl: 1140, def: 900, hp: 960 } },
+        { id: "moonknight", name: "Moon Knight", portrait: P + "img_fist-of-vengeance.png", color: "#9aa1b5", stats: { str: 1020, abl: 1080, def: 1010, hp: 1040 } },
+        { id: "mrfantastic", name: "Mr. Fantastic", portrait: P + "img_mister-fantastic.png", color: "#1c5fa8", stats: { str: 1000, abl: 1190, def: 1100, hp: 1060 } },
+        { id: "thething", name: "The Thing", portrait: P + "img_the-thing.png", color: "#b5651d", stats: { str: 1180, abl: 900, def: 1200, hp: 1180 } },
+        { id: "wintersoldier", name: "Winter Soldier", portrait: P + "img_winter-soldier.png", color: "#3b3f47", stats: { str: 1040, abl: 1050, def: 1000, hp: 1030 } },
+        { id: "blade", name: "Blade", portrait: P + "img_blade", color: "#2b2b33", stats: { str: 1030, abl: 1050, def: 1000, hp: 1040 } },
+        { id: "cyclops", name: "Cyclops", portrait: P + "img_cyclops", color: "#c9461d", stats: { str: 1060, abl: 1130, def: 920, hp: 970 } },
+        { id: "groot", name: "Groot", portrait: P + "img_groot", color: "#4f7a2a", stats: { str: 1100, abl: 980, def: 1120, hp: 1150 } },
+        { id: "rocket", name: "Rocket Raccoon", portrait: P + "img_guardians-of-the-galaxy-vol-3", color: "#a8552b", stats: { str: 900, abl: 1050, def: 800, hp: 840 } },
+        { id: "hawkeye", name: "Hawkeye", portrait: P + "img_hawkeye", color: "#5a3a8c", stats: { str: 930, abl: 1050, def: 840, hp: 880 } },
+        { id: "loki", name: "Loki", portrait: P + "img_loki-season-2", color: "#1f6b4a", stats: { str: 1010, abl: 1180, def: 1010, hp: 1030 } },
+        { id: "ironman", name: "Iron Man", portrait: P + "img_the-avengers", color: "#b3201f", stats: { str: 1140, abl: 1200, def: 1160, hp: 1080 } },
+        { id: "punisher", name: "The Punisher", portrait: P + "img_vengeful-vigilante", color: "#3a3d44", stats: { str: 920, abl: 1000, def: 900, hp: 940 } },
+        { id: "cyborg", name: "Cyborg", portrait: P + "Injustice2Cyborg", color: "#8a2a2a", stats: { str: 1120, abl: 1120, def: 1130, hp: 1100 } },
+        { id: "greenlantern", name: "Green Lantern", portrait: P + "Injustice2GreenLantern", color: "#14a05a", stats: { str: 1150, abl: 1210, def: 1100, hp: 1090 } },
+        { id: "nightwing", name: "Nightwing", portrait: P + "Injustice2Nightwing", color: "#2a3f8f", stats: { str: 930, abl: 1060, def: 920, hp: 950 } },
+        { id: "robin", name: "Robin", portrait: P + "Injustice2RobinBlademaster", color: "#8c2f2f", stats: { str: 880, abl: 1030, def: 860, hp: 900 } },
+        { id: "superman", name: "Superman", portrait: P + "Injustice2Superman", color: "#1d57c4", stats: { str: 1250, abl: 1200, def: 1230, hp: 1250 } },
+        { id: "flash", name: "The Flash", portrait: P + "Injustice2TheFlash", color: "#c4281f", stats: { str: 1150, abl: 1230, def: 1000, hp: 1050 } },
+        { id: "johnnycage", name: "Johnny Cage", portrait: P + "JohnnyCage", color: "#6b6b73", stats: { str: 940, abl: 990, def: 920, hp: 950 } },
+        { id: "kabal", name: "Kabal", portrait: P + "KabalMK11", color: "#5a4a3a", stats: { str: 960, abl: 1010, def: 930, hp: 970 } },
+        { id: "kenshi", name: "Kenshi", portrait: P + "KenshiBalanced", color: "#7a2a2a", stats: { str: 950, abl: 1060, def: 920, hp: 960 } },
+        { id: "kunglao", name: "Kung Lao", portrait: P + "KungLaoShaolinFist", color: "#9a7a2a", stats: { str: 990, abl: 1060, def: 960, hp: 990 } },
+        { id: "liukang", name: "Liu Kang", portrait: P + "LiuKangKlassic", color: "#b8321f", stats: { str: 1050, abl: 1090, def: 1010, hp: 1040 } },
+        { id: "raiden", name: "Raiden", portrait: P + "RaidenThunderGod", color: "#3a7fc4", stats: { str: 1150, abl: 1210, def: 1130, hp: 1160 } },
+        { id: "scorpion", name: "Scorpion", portrait: P + "ScorpionInferno", color: "#c98a14", stats: { str: 1040, abl: 1090, def: 990, hp: 1020 } },
+        { id: "subzero", name: "Sub-Zero", portrait: P + "Sub-ZeroGrandmaster", color: "#2f8fc4", stats: { str: 1020, abl: 1090, def: 1010, hp: 1010 } },
+      ];
+      const BY = {};
+      HEROES.forEach((h) => {
+        h.ini = h.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        BY[h.id] = h;
+      });
+
+      const RULES = {
+        single: "Pick 1 to 3 heroes for each side, then fight. Every match is a fresh start.",
+        dual: "Build a team of 1 to 3 and fight a run of 10 matches. It gets harder as you win. Win and the next match starts by itself (Auto). Lose and the run ends.",
+      };
+      const LEVEL_COLORS = { Normal: "#e8ecf4", Hard: "#ffb347", Harder: "#ff7a3d", Legendary: "#ff3b3b", "Final Boss": "#ff3b3b", Endless: "#c78bff" };
+      const BEST_KEY = "squadBestStreak";
+      const DEX_KEY = "squadTeamsFound";
+      const AUTO_GAP = 2000; // ms between a win and the next match when Auto is on
+      const state = { mode: "single", target: "a", teams: { a: [], b: [] }, fight: null, token: 0, speed: 1, skip: false, auto: true, timer: null, toast: null, cleared: 0, match: 0, best: loadBest(), found: new Set(loadFound()) };
+
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => Array.from(document.querySelectorAll(s));
+      const rnd = Math.random;
+      const pct = (b) => "+" + Math.round(b * 100) + "%";
+
+      function loadBest() {
+        try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) { return 0; }
+      }
+      function saveBest() {
+        try { localStorage.setItem(BEST_KEY, String(state.best)); } catch (e) { }
+      }
+      function loadFound() {
+        try {
+          const v = JSON.parse(localStorage.getItem(DEX_KEY));
+          return Array.isArray(v) ? v : [];
+        } catch (e) { return []; }
+      }
+      function saveFound() {
+        try { localStorage.setItem(DEX_KEY, JSON.stringify(Array.from(state.found))); } catch (e) { }
+      }
+
+      // a portrait written without an extension is tried as png, webp, jpg (img_ files start with png, the rest with webp)
+      function portraitSrc(h) {
+        if (/\.(png|webp|jpe?g)$/i.test(h.portrait)) return { src: h.portrait, rest: "" };
+        const order = h.portrait.indexOf("img_") >= 0 ? ["png", "webp", "jpg"] : ["webp", "png", "jpg"];
+        return { src: h.portrait + "." + order[0], rest: order.slice(1).join(",") };
+      }
+      function pic(h) {
+        const p = portraitSrc(h);
+        return '<span class="ini">' + h.ini + '</span><img src="' + p.src + '" data-base="' + h.portrait + '" data-try="' + p.rest + '" alt="">';
+      }
+      const bg = (h) => "background:linear-gradient(160deg," + h.color + ",#0b0d12 85%)";
+
+      /* ---------- pick screen ---------- */
+      function renderRoster() {
+        q(".game .pick .roster").innerHTML = HEROES.map((h) =>
+          '<button class="hero" data-id="' + h.id + '" style="border-color:' + h.color + '">' +
+          '<span class="pic" style="' + bg(h) + '">' + pic(h) + '<span class="tag"></span></span>' +
+          '<span class="name">' + h.name + "</span>" +
+          '<span class="stats"><span><b>STR</b>' + h.stats.str + "</span><span><b>ABL</b>" + h.stats.abl + "</span><span><b>DEF</b>" + h.stats.def + "</span><span><b>HP</b>" + h.stats.hp + "</span></span>" +
+          "</button>").join("");
+        renderDex();
+      }
+
+      // the team list starts locked. A team shows up here the first time you form it.
+      function renderDex() {
+        const n = SYNERGY.filter((s) => state.found.has(s.name)).length;
+        q(".game .pick .legend summary").textContent = "Team Dex · " + n + "/" + SYNERGY.length + " teams discovered";
+        q(".game .pick .legend ul").innerHTML = SYNERGY.map((s) => state.found.has(s.name)
+          ? '<li class="found"><b>' + s.name + "</b>: " + s.members.map((id) => BY[id].name).join(", ") + " · " +
+          Object.keys(s.boost).map((c) => c + " together " + pct(s.boost[c])).join(" · ") + "</li>"
+          : '<li class="locked">??? · Locked team</li>').join("");
+      }
+
+      function showToast(title, text) {
+        const t = q(".game .toast");
+        clearTimeout(state.toast);
+        t.hidden = true;
+        void t.offsetWidth;
+        t.innerHTML = "<b>" + title + "</b><span>" + text + "</span>";
+        t.hidden = false;
+        state.toast = setTimeout(() => { t.hidden = true; }, 3000);
+      }
+
+      function discover() {
+        const fresh = [];
+        ["a", "b"].forEach((t) => {
+          if (state.mode === "dual" && t === "b") return;
+          matchesOf(state.teams[t]).forEach((m) => {
+            if (!state.found.has(m.name)) { state.found.add(m.name); fresh.push(m); }
+          });
         });
-        roster.appendChild(fragment);
+        if (!fresh.length) return;
+        saveFound();
+        renderDex();
+        showToast("TEAM UNLOCKED", fresh.map((m) => m.name + " " + pct(m.boost)).join(" · "));
+      }
 
-        sideButtons.forEach((b) =>
-          b.addEventListener("click", () => {
-            if (!busy) setActive(b.dataset.side);
-          }),
-        );
+      function synBadge(s) {
+        return s
+          ? '<span class="badge on">★ ' + s.name + " " + s.count + "/" + s.size + " · " + pct(s.boost) + " power</span>"
+          : '<span class="badge off">No team bonus</span>';
+      }
 
-        // ------------------------------------------------ fight + K.O.
-        const decide = () => {
-          const a = total(picks.left),
-            b = total(picks.right);
-          const pLeft = 1 / (1 + (b / a) ** CFG.edge); // equal totals = 50/50
-          return Math.random() < pLeft ? "left" : "right";
-        };
+      function slotsHTML(t) {
+        const hidden = state.mode === "dual" && t === "b";
+        let out = "";
+        for (let i = 0; i < CFG.max; i++) {
+          const h = state.teams[t][i];
+          out += h
+            ? '<button class="slot full" data-team="' + t + '" data-id="' + h.id + '" style="border-color:' + h.color + '" title="Remove ' + h.name + '"><span class="pic" style="' + bg(h) + '">' + pic(h) + '</span><span class="name">' + h.name + '</span><span class="x">×</span></button>'
+            : '<div class="slot empty">' + (hidden ? "?" : "+") + "</div>";
+        }
+        return out;
+      }
 
-        const setBusy = (on) => {
-          busy = on;
-          fightBtn.disabled = on;
-          sideButtons.forEach((b) => (b.disabled = on));
-        };
+      // the floating team bar. It is fixed, so showing or hiding it never changes the page height
+      // (a sticky box that shrank used to make the page flicker while scrolling).
+      function miniGroup(t) {
+        let out = "";
+        for (let i = 0; i < CFG.max; i++) {
+          const h = state.teams[t][i];
+          out += h
+            ? '<button class="thumb" data-team="' + t + '" data-id="' + h.id + '" style="border-color:' + h.color + '" title="Remove ' + h.name + '"><span class="pic" style="' + bg(h) + '">' + pic(h) + '</span><span class="x">×</span></button>'
+            : '<span class="blank">+</span>';
+        }
+        const syn = synergyOf(state.teams[t]);
+        return out + (syn ? ' <span class="badge on">★ ' + syn.name + " " + pct(syn.boost) + "</span>" : "");
+      }
 
-        fightBtn.addEventListener("click", async () => {
-          if (busy) return;
-          setBusy(true);
-          clearResult();
-          await wait(CFG.minRound);
+      function renderMini(ready) {
+        const dual = state.mode === "dual";
+        q(".game .mini .grp.a").innerHTML = miniGroup("a");
+        q(".game .mini .grp.b").innerHTML = dual ? '<span class="note">Random enemies</span>' : miniGroup("b");
+        const go = q(".game .mini .go");
+        go.disabled = !ready;
+        go.textContent = dual ? "Start Run" : "Fight";
+      }
 
-          const win = decide(),
-            lose = other(win);
-          const w = picks[win],
-            l = picks[lose];
-          arena.dataset.result = win;
-          slots[lose].loser(true);
-          const line = $(`${A} .stage .ko span`);
-          line.textContent = `${w.name} Wins`;
-          line.style.color = w.accent;
-          ko.hidden = false;
-          if (status) status.textContent = `K.O. ${w.name} defeats ${l.name}.`;
-          setBusy(false);
-        });
-
-        // start with two different heroes
-        const byId = (id) => HEROES.find((h) => h.id === id);
-        const first = byId(CFG.defaults[0]) || HEROES[0];
-        const second =
-          HEROES.find((h) => h !== first && h.id === CFG.defaults[1]) ||
-          HEROES.find((h) => h !== first) ||
-          first;
-        assign("left", first);
-        assign("right", second);
-        setActive("left");
-
-        // ------------------------------------------------ wake / sleep
-        let awake = false,
-          sleepTimer = 0,
-          token = 0;
-        const wakeUp = async () => {
-          awake = true;
-          const mine = ++token;
-          const live = () => awake && mine === token;
-          await pageIdle;
-          if (!live() || !(await loadLib()) || !live()) return;
-          await slots.left.wake();
-          if (live()) slots.right.wake();
-        };
-        const sleepNow = () => {
-          awake = false;
-          token++;
-          slots.left.sleep();
-          slots.right.sleep();
-        };
-
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver(
-            (entries) => {
-              const seen = entries[entries.length - 1].isIntersecting;
-              clearTimeout(sleepTimer);
-              if (seen && !awake) wakeUp();
-              else if (!seen && awake) sleepTimer = setTimeout(sleepNow, 4000);
-            },
-            { rootMargin: "200px 0px" },
-          ).observe(section);
-        } else {
-          wakeUp();
+      // shown only while the real team box is scrolled up out of view and the game is still on screen
+      function updateMini() {
+        const pick = q(".game .pick");
+        let on = false;
+        if (!pick.hidden) {
+          on = q(".game .pick .dock").getBoundingClientRect().bottom < 0 && pick.getBoundingClientRect().bottom > 120;
+        }
+        const mini = q(".game .mini");
+        mini.hidden = !on;
+        if (on) {
+          // match the width of the game box (the Bootstrap container), so the bar lines up with the section
+          const box = q(".game").getBoundingClientRect();
+          mini.style.left = box.left + "px";
+          mini.style.width = box.width + "px";
+          mini.style.right = "auto";
         }
       }
-    });
+
+      function renderPick() {
+        const dual = state.mode === "dual";
+        const a = state.teams.a, b = state.teams.b;
+        ["a", "b"].forEach((t) => {
+          q(".game .pick .teams .team." + t + " .slots").innerHTML = slotsHTML(t);
+          q(".game .pick .teams .team." + t).classList.toggle("target", !dual && state.target === t || dual && t === "a");
+        });
+        q(".game .pick .teams .team.a .syn").innerHTML = synBadge(synergyOf(a));
+        q(".game .pick .teams .team.b .syn").innerHTML = dual ? '<span class="badge off">Random enemies, harder as you win</span>' : synBadge(synergyOf(b));
+        q(".game .pick .teams .team.b h2").textContent = dual ? "P2 · Random enemies" : "P2 · Opponent";
+        qa(".game .pick .roster .hero").forEach((el) => {
+          const h = BY[el.dataset.id];
+          const inA = a.includes(h), inB = b.includes(h);
+          const other = state.target === "a" ? inB : inA;
+          el.classList.toggle("in-a", inA);
+          el.classList.toggle("in-b", inB);
+          el.classList.toggle("taken", !dual && other);
+          el.querySelector(".tag").textContent = inA ? "P1" : inB ? "P2" : "";
+        });
+        const ready = dual ? a.length > 0 : a.length > 0 && b.length > 0;
+        const btn = q(".game .pick .teams .mid .fight");
+        btn.disabled = !ready;
+        btn.textContent = dual ? "Start Run" : "Fight";
+        q(".game .pick .teams .mid .hint").textContent = ready ? "Ready!" : dual ? "Pick at least 1 hero" : "Pick at least 1 hero for each side";
+        renderMini(ready);
+        discover();
+      }
+
+      function pickHero(id) {
+        const h = BY[id], t = state.mode === "dual" ? "a" : state.target, o = t === "a" ? "b" : "a";
+        const team = state.teams[t];
+        if (team.includes(h)) team.splice(team.indexOf(h), 1);
+        else if (state.teams[o].includes(h)) return;
+        else if (team.length < CFG.max) {
+          team.push(h);
+          if (state.mode === "single" && t === "a" && team.length === CFG.max && !state.teams.b.length) state.target = "b";
+        }
+        renderPick();
+      }
+
+      /* ---------- screens and modes ---------- */
+      // Swapping screens changes the page height (the pick screen is much taller than the battle). If the visitor is scrolled down,
+      // the page would land on the next section, so bring the top of the new screen back into view. Raise SCROLL_GAP to the height of a fixed navbar if you have one.
+      const SCROLL_GAP = 16;
+      function keepInView(el) {
+        const top = el.getBoundingClientRect().top;
+        if (top < 0) window.scrollTo({ top: window.scrollY + top - SCROLL_GAP, behavior: "instant" });
+      }
+      function show(name) {
+        qa(".game .screen").forEach((el) => { el.hidden = !el.classList.contains(name); });
+        const anchor = q(name === "pick" ? ".game .pick .dock" : ".game .battle .bar");
+        keepInView(anchor);
+        requestAnimationFrame(() => keepInView(anchor)); // once more after the next paint, in case a scroll was still running
+        updateMini();
+      }
+
+      function toPick() {
+        clearAuto();
+        state.token++;
+        state.fight = null;
+        state.cleared = 0;
+        state.match = 0;
+        show("pick");
+        renderPick();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        state.target = "a";
+        state.teams.b = [];
+        qa(".game .modes .mode").forEach((el) => el.classList.toggle("on", el.dataset.mode === mode));
+        q(".game .top .rule").textContent = RULES[mode];
+        toPick();
+      }
+
+      /* ---------- battle ---------- */
+      function cardHTML(f, side, i) {
+        const h = f.hero;
+        return '<div class="card wait deal" style="animation-delay:' + (i * 0.09 + (side === "b" ? 0.05 : 0)) + 's"><div class="face" style="border-color:' + h.color + '">' +
+          '<span class="pic" style="' + bg(h) + '">' + pic(h) + "</span>" +
+          '<span class="name">' + h.name + "</span>" +
+          '<span class="hp"><span class="trail" style="width:100%"></span><span class="fill" style="width:100%"></span></span>' +
+          '<span class="num">' + f.max + " / " + f.max + "</span>" +
+          '<span class="hitfx"></span></div>' +
+          '<span class="stamp">K.O.</span></div>';
+      }
+
+      function infoLine() {
+        q(".game .battle .bar .info").textContent = state.mode === "dual"
+          ? "Run · Match " + state.match + (state.match <= RUN.length ? "/" + RUN.length : "") + " · " + levelOf(state.match).name + " · Cleared " + state.cleared + " · Best " + state.best
+          : "Single Match · P1 vs P2";
+      }
+
+      function clearAuto() {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+
+      function startBattle(ta, tb, boostB) {
+        clearAuto();
+        const token = ++state.token;
+        state.skip = false;
+        state.fight = { ta: ta, tb: tb, boostB: boostB || 0 };
+        const res = simulate(ta, tb, rnd, boostB || 0);
+        const lv = state.mode === "dual" ? levelOf(state.match) : null;
+        show("battle");
+        q(".game .battle .arena .side.a").innerHTML = res.fa.map((f, i) => cardHTML(f, "a", i)).join("");
+        q(".game .battle .arena .side.b").innerHTML = res.fb.map((f, i) => cardHTML(f, "b", i)).join("");
+        q(".game .battle .synrow .sa").innerHTML = res.sa ? synBadge(res.sa) : "";
+        q(".game .battle .synrow .sb").innerHTML = (res.sb ? synBadge(res.sb) : "") + (lv && lv.boost > 0 ? ' <span class="badge on">' + lv.name + " " + pct(lv.boost) + " stats</span>" : "");
+        q(".game .battle .arena .center .log").textContent = "";
+        q(".game .battle .result").hidden = true;
+        q(".game .toast").hidden = true;
+        q(".game .battle .bar .speed [data-auto]").hidden = state.mode !== "dual";
+        infoLine();
+        play(res, token, lv);
+      }
+
+      function startRun() {
+        state.cleared = 0;
+        state.match = 0;
+        nextMatch();
+      }
+
+      function nextMatch() {
+        state.match++;
+        const e = enemyFor(state.match, state.teams.a, rnd);
+        startBattle(state.teams.a, e.team, e.boost);
+      }
+
+      const sleep = (ms) => (state.skip ? Promise.resolve() : new Promise((r) => setTimeout(r, ms / state.speed)));
+
+      function flash(el, cls) {
+        el.classList.remove("lunge-a", "lunge-b", "shake");
+        void el.offsetWidth;
+        el.style.animationDuration = 0.28 / state.speed + "s";
+        el.classList.add(cls);
+      }
+
+      function setHp(card, f, hp) {
+        const fill = card.querySelector(".hp .fill"), trail = card.querySelector(".hp .trail");
+        const w = (hp / f.max) * 100 + "%";
+        fill.style.width = w;
+        trail.style.width = w;
+        fill.classList.toggle("low", hp / f.max < 0.35);
+        card.querySelector(".num").textContent = hp + " / " + f.max;
+      }
+
+      function strikeFx(att, def, s) {
+        if (state.skip) return;
+        flash(att.querySelector(".face"), "lunge-" + s.side);
+        if (s.kind !== "miss") {
+          flash(def.querySelector(".face"), "shake");
+          const hf = def.querySelector(".hitfx");
+          hf.classList.remove("on");
+          void hf.offsetWidth;
+          hf.classList.add("on");
+        }
+        if (s.kind === "crit") {
+          const arena = q(".game .battle .arena");
+          arena.classList.remove("quake");
+          void arena.offsetWidth;
+          arena.classList.add("quake");
+        }
+        const f = document.createElement("span");
+        f.className = "float " + s.kind;
+        f.textContent = s.kind === "miss" ? "MISS" : "-" + s.dmg + (s.kind === "crit" ? "!" : "");
+        def.querySelector(".pic").appendChild(f);
+        f.addEventListener("animationend", () => f.remove());
+      }
+
+      // big splash at the start of every fight
+      async function intro(lv) {
+        const el = q(".game .battle .intro");
+        el.innerHTML = lv ? (lv.boss ? "FINAL BOSS" : "MATCH " + state.match) + "<small>" + (lv.boss ? "Legendary" : lv.name) + "</small>" : "FIGHT!";
+        el.style.color = lv ? LEVEL_COLORS[lv.name] : "#ffd23f";
+        el.hidden = false;
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "";
+        await sleep(1250);
+        el.hidden = true;
+      }
+
+      async function play(res, token, lv) {
+        const log = q(".game .battle .arena .center .log");
+        const ca = qa(".game .battle .arena .side.a .card"), cb = qa(".game .battle .arena .side.b .card");
+        await intro(lv);
+        for (const d of res.duels) {
+          if (token !== state.token) return;
+          const fa = res.fa[d.a], fb = res.fb[d.b];
+          ca[d.a].classList.remove("wait");
+          ca[d.a].classList.add("active");
+          cb[d.b].classList.remove("wait");
+          cb[d.b].classList.add("active");
+          log.textContent = fa.hero.name + " vs " + fb.hero.name;
+          await sleep(700);
+          for (const round of d.rounds) {
+            for (const s of round) {
+              if (token !== state.token) return;
+              const aAtt = s.side === "a";
+              strikeFx(aAtt ? ca[d.a] : cb[d.b], aAtt ? cb[d.b] : ca[d.a], s);
+              setHp(aAtt ? cb[d.b] : ca[d.a], aAtt ? fb : fa, s.hpAfter);
+              await sleep(300);
+            }
+          }
+          const loser = d.winner === "a" ? cb[d.b] : ca[d.a];
+          const lf = loser.querySelector(".face");
+          lf.classList.remove("lunge-a", "lunge-b", "shake");
+          lf.style.animationDuration = "";
+          loser.classList.remove("active");
+          loser.classList.add("ko");
+          log.textContent = (d.winner === "a" ? fa : fb).hero.name + " wins!";
+          await sleep(900);
+        }
+        if (token !== state.token) return;
+        // the last hero standing glows
+        const last = res.duels[res.duels.length - 1];
+        const wf = (res.winner === "a" ? ca[last.a] : cb[last.b]).querySelector(".face");
+        wf.classList.remove("lunge-a", "lunge-b", "shake");
+        wf.style.animationDuration = "";
+        wf.classList.add("winner");
+        await sleep(900);
+        if (token === state.token) showResult(res);
+      }
+
+      function confetti(box) {
+        const colors = ["#ffd23f", "#38a8ff", "#ff4d57", "#8dff9f", "#c78bff"];
+        for (let i = 0; i < 34; i++) {
+          const c = document.createElement("span");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "%";
+          c.style.background = colors[i % colors.length];
+          c.style.animationDelay = Math.random() * 0.6 + "s";
+          box.appendChild(c);
+          setTimeout(() => c.remove(), 3500);
+        }
+      }
+
+      function showResult(res) {
+        const dual = state.mode === "dual";
+        const aWon = res.winner === "a";
+        const box = q(".game .battle .result");
+        const champion = dual && aWon && state.match === RUN.length;
+        let banner, sub, cls = "", bannerCls = "", note = "", actions;
+        if (dual) {
+          cls = aWon ? "win" : "lose";
+          if (aWon) {
+            state.cleared++;
+            if (state.cleared > state.best) { state.best = state.cleared; saveBest(); }
+          }
+          if (champion) {
+            banner = "CHAMPION!";
+            sub = "You cleared all " + RUN.length + " matches! Best: " + state.best;
+            actions = '<button class="main" data-act="next">Keep going (endless)</button><button data-act="quit">Finish run</button>';
+          } else if (aWon) {
+            banner = "VICTORY!";
+            sub = "Match " + state.match + " cleared · Next up: " + levelOf(state.match + 1).name + " · Best: " + state.best;
+            if (state.auto) note = '<p class="sub next"></p>';
+            actions = '<button class="main" data-act="next">Next match</button><button data-act="quit">End run</button>';
+          } else {
+            banner = "DEFEAT";
+            sub = "Run over. You won " + state.cleared + " match" + (state.cleared === 1 ? "" : "es") + " in a row. Best: " + state.best;
+            actions = '<button class="main" data-act="quit">Start again</button>';
+          }
+        } else {
+          bannerCls = res.winner;
+          banner = (aWon ? "P1" : "P2") + " WINS!";
+          sub = (aWon ? "P1 team" : "P2 team") + " is the last one standing.";
+          actions = '<button class="main" data-act="rematch">Rematch</button><button data-act="quit">Change teams</button>';
+        }
+        const rows = res.duels.map((d) => {
+          const w = d.winner === "a" ? res.fa[d.a] : res.fb[d.b];
+          const l = d.winner === "a" ? res.fb[d.b] : res.fa[d.a];
+          return "<li><b>" + w.hero.name + "</b> beat " + l.hero.name + " with " + d.winnerHp + "% HP left</li>";
+        }).join("");
+        box.className = "result " + cls;
+        box.innerHTML = '<div class="banner ' + bannerCls + '">' + banner + '</div><p class="sub">' + sub + "</p>" + note + "<ul>" + rows + '</ul><div class="actions">' + actions + "</div>";
+        box.hidden = false;
+        if (!dual || aWon) confetti(box);
+        if (dual && aWon && !champion && state.auto) autoNext();
+        infoLine();
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function autoNext() {
+        const note = q(".game .battle .result .next");
+        const end = Date.now() + AUTO_GAP;
+        const tick = () => {
+          const left = end - Date.now();
+          if (left <= 0) nextMatch();
+          else note.textContent = "Next match in " + Math.ceil(left / 1000) + "…";
+        };
+        tick();
+        state.timer = setInterval(tick, 200);
+      }
+
+      /* ---------- events ---------- */
+      q(".game .modes").addEventListener("click", (e) => {
+        const b = e.target.closest(".mode");
+        if (b && b.dataset.mode !== state.mode) setMode(b.dataset.mode);
+      });
+
+      q(".game .pick .roster").addEventListener("click", (e) => {
+        const b = e.target.closest(".hero");
+        if (b) pickHero(b.dataset.id);
+      });
+
+      q(".game .pick .teams").addEventListener("click", (e) => {
+        const slot = e.target.closest(".slot.full");
+        if (slot) {
+          const t = state.teams[slot.dataset.team];
+          t.splice(t.indexOf(BY[slot.dataset.id]), 1);
+          renderPick();
+          return;
+        }
+        const team = e.target.closest(".team");
+        if (team && state.mode === "single") {
+          state.target = team.dataset.team;
+          renderPick();
+        }
+      });
+
+      q(".game .pick .teams .mid .fight").addEventListener("click", () => {
+        if (state.mode === "dual") startRun();
+        else startBattle(state.teams.a, state.teams.b, 0);
+      });
+
+      q(".game .mini").addEventListener("click", (e) => {
+        const thumb = e.target.closest(".thumb");
+        if (thumb) {
+          const t = state.teams[thumb.dataset.team];
+          t.splice(t.indexOf(BY[thumb.dataset.id]), 1);
+          renderPick();
+        } else if (e.target.closest(".go") && !e.target.closest(".go").disabled) {
+          q(".game .pick .teams .mid .fight").click();
+        }
+      });
+
+      q(".game .battle .bar .speed").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-skip")) { state.skip = true; return; }
+        if (b.hasAttribute("data-auto")) {
+          state.auto = !state.auto;
+          b.classList.toggle("on", state.auto);
+          if (!state.auto) {
+            clearAuto();
+            const note = q(".game .battle .result .next");
+            if (note) note.remove();
+          }
+          return;
+        }
+        state.speed = Number(b.dataset.speed);
+        qa(".game .battle .bar .speed button[data-speed]").forEach((el) => el.classList.toggle("on", el === b));
+      });
+
+      q(".game .battle .result").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.act === "rematch") startBattle(state.fight.ta, state.fight.tb, state.fight.boostB);
+        else if (b.dataset.act === "next") nextMatch();
+        else toPick();
+      });
+
+      // image events do not bubble, so listen in the capture phase on the section
+      q(".game").addEventListener("load", (e) => {
+        const s = e.target.tagName === "IMG" ? e.target.previousElementSibling : null;
+        if (s && s.classList.contains("ini")) s.remove();
+      }, true);
+      q(".game").addEventListener("error", (e) => {
+        const img = e.target;
+        if (img.tagName !== "IMG") return;
+        const rest = img.dataset.try ? img.dataset.try.split(",") : [];
+        if (rest.length) {
+          img.src = img.dataset.base + "." + rest.shift();
+          img.dataset.try = rest.join(",");
+        } else img.remove();
+      }, true);
+
+      // keep the floating team bar in sync while scrolling (one check per frame)
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; updateMini(); });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+
+      renderRoster();
+      setMode("single");
+    })();
   }
 
   // ---------------------------------------------------------------------------
@@ -3298,7 +3500,7 @@
         "Thanks 🫂 for Visiting My Portfolio",
         "All Rights Reserved © 2026",
         "Developed and Designed by",
-        '<a class="link-samir" href="https://www.linkedin.com/in/mohamed-samir-5a2354224/">@Mohamed Samir</a>',
+        '<a class="link-samir" href="https://www.linkedin.com/in/mohamed-samir-a7a365442">@Mohamed Samir</a>',
         '<a class="link-albert" href="https://wa.me/+201272964500">@Albert Frankenstein</a>',
         '<a class="link-cv" href="./Assets/Pdf/Mohamed Samir CV.pdf">@MoKnight93</a>',
         "Built with Love ❤️",

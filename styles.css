@@ -2,12 +2,12 @@
   margin: 0px;
   padding: 0px;
   box-sizing: border-box;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
-    Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
 
 body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+    Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   background-color: #101826;
   display: flex;
   flex-direction: column;
@@ -417,10 +417,10 @@ main {
 }
 
 .progress-wrap:hover svg path {
-  stroke: #3d3695;
+  stroke: #7cf7ff;
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   .vid iframe {
     height: 400px;
@@ -614,7 +614,7 @@ svg.ico {
 
 .music-panel .head-meta .kicker {
   font-size: 0.65rem;
-  color: #6a6a6a;
+  color: #9b9b9b;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 600;
@@ -647,7 +647,7 @@ svg.ico {
 .music-panel .icon-btn {
   background: none;
   border: none;
-  color: #6a6a6a;
+  color: #9b9b9b;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -763,7 +763,7 @@ svg.ico {
 
 .music-panel .ptime {
   font-size: 0.66rem;
-  color: #6a6a6a;
+  color: #9b9b9b;
   width: 30px;
   font-variant-numeric: tabular-nums;
 }
@@ -837,7 +837,7 @@ svg.ico {
 
 .music-panel .idx-num {
   font-size: 0.8rem;
-  color: #6a6a6a;
+  color: #9b9b9b;
   font-variant-numeric: tabular-nums;
 }
 
@@ -909,7 +909,7 @@ svg.ico {
 .music-panel .dur-cell {
   text-align: right;
   font-size: 0.72rem;
-  color: #6a6a6a;
+  color: #9b9b9b;
   font-variant-numeric: tabular-nums;
 }
 
@@ -921,9 +921,7 @@ svg.ico {
   width: 100px;
   cursor: pointer;
   user-select: none;
-  transition:
-    transform 0.15s ease,
-    opacity 0.35s ease;
+  transition: transform 0.15s ease, opacity 0.35s ease;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
 }
 
@@ -1036,7 +1034,7 @@ svg.ico {
   transform: scale(1);
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   /* the two collectibles placed at left: 90% would hang off the right edge */
   .easteregg-collectible[style*="left: 90%"] {
@@ -1045,7 +1043,7 @@ svg.ico {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Memory Game Section */
+/* Memory Section */
 
 .memory {
   position: relative;
@@ -1066,6 +1064,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .memory-heading .highlight {
@@ -1084,6 +1083,11 @@ svg.ico {
   flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
+}
+
+/* reserve space until script.js fills it, so the page does not jump */
+.cards-grid:not(:has(*)) {
+  min-height: 900px;
 }
 
 .memory-card {
@@ -1174,7 +1178,7 @@ svg.ico {
   animation: matchGlow 1.5s ease-in-out;
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   .memory {
     padding-left: 20px;
@@ -1208,6 +1212,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .about-heading .highlight {
@@ -1328,6 +1333,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .career .career-heading .highlight {
@@ -1366,7 +1372,7 @@ svg.ico {
 .career .top-tabs .top-tab.active {
   transform: translateY(-4px);
   background: linear-gradient(220.55deg, #f7b733, #fc801a);
-  color: whitesmoke;
+  color: #141414;
 }
 
 .career .top-tabs .top-tab:focus-visible {
@@ -1379,6 +1385,11 @@ svg.ico {
   grid-template-columns: 7fr 3fr;
   gap: 22px;
   align-items: start;
+}
+
+/* reserve space until script.js fills it, so the page does not jump */
+.career .content-grid:not(:has(#detail-panel > *)) {
+  min-height: 520px;
 }
 
 .career .content-grid .detail-panel {
@@ -1515,7 +1526,7 @@ svg.ico {
   outline-offset: 2px;
 }
 
-/* Tablet (481px - 991px) */
+/* Small tablet and phone (up to 767px) */
 @media (max-width: 767px) {
   .career {
     padding: 32px 20px;
@@ -1558,6 +1569,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .treasure-heading span {
@@ -1699,7 +1711,7 @@ svg.ico {
 .projects .projects-head .filter-pills .filter-pill.active {
   transform: translateY(-4px);
   background: linear-gradient(220.55deg, #f7b733, #fc801a);
-  color: whitesmoke;
+  color: #141414;
 }
 
 .projects .projects-head .filter-pills .filter-pill:focus-visible {
@@ -1712,6 +1724,11 @@ svg.ico {
   grid-template-columns: 1fr 1fr;
   gap: 22px;
   align-content: start;
+}
+
+/* reserve space until script.js fills it, so the page does not jump */
+#cardsCol:not(:has(*)) {
+  min-height: 1000px;
 }
 
 .projects .cards-col .project-card {
@@ -1936,7 +1953,7 @@ svg.ico {
   pointer-events: none;
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   /* the details sit above the cards, because below 992px they would end up under all of them */
   .projects .row > .col-lg-4 {
@@ -1983,10 +2000,15 @@ svg.ico {
   transition: background-image 0.3s ease;
 }
 
+/* with a background image: cover the screen and add the green glow */
 .tv-screen.background {
   background-size: cover !important;
   background-position: center;
   background-repeat: no-repeat;
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.8),
+    inset 0 0 30px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(0, 255, 136, 0.1);
 }
 
 .top-bar {
@@ -2211,14 +2233,6 @@ svg.ico {
   z-index: 6;
 }
 
-/* TV Frame Glow */
-.tv-screen.background {
-  box-shadow:
-    0 10px 40px rgba(0, 0, 0, 0.8),
-    inset 0 0 30px rgba(0, 0, 0, 0.5),
-    0 0 60px rgba(0, 255, 136, 0.1);
-}
-
 /* Hover on TV screen - show all elements */
 .tv-screen:hover .calendar.hidden,
 .tv-screen:hover .play.hidden,
@@ -2227,7 +2241,7 @@ svg.ico {
   opacity: 1 !important;
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   .tv-screen {
     height: auto;
@@ -2292,15 +2306,25 @@ svg.ico {
 
 /* -------------------------------------------------------------------------- */
 /* Skills Section */
-
-.skills .text {
-  color: white;
-  font-size: 50px;
-  font-weight: 800;
-  text-align: center;
+.skills {
+  width: 100%;
+  /* background: #1f2937;  */
+  /* border: 2px solid #141414;
+  border-radius: 25px; */
+  padding: 40px 0px;
 }
 
-.skills .text span {
+.skills .skill-text {
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  margin-bottom: 40px;
+  color: white;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.skills .skill-text .highlight {
   background: linear-gradient(220.55deg, #7cf7ff 0%, #4b73ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2316,14 +2340,12 @@ svg.ico {
 
 .skill-category {
   position: relative;
-  background-color: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 25px;
   overflow: hidden;
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
 .skill-category::before {
@@ -2460,10 +2482,10 @@ svg.ico {
 
 .skill-category.cat-ve::before,
 .skill-category.cat-ve .skill-category-dot {
-  background-color: #033888;
+  background-color: #3b78e7;
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   /* 3 icons per row so long labels (JAVASCRIPT, TYPESCRIPT) do not run into each other */
   .skill-icons-grid {
@@ -2476,7 +2498,6 @@ svg.ico {
     font-size: 2.4rem;
   }
 }
-
 
 /* ----------------------------------------------------------------------- */
 /* Certificates */
@@ -2493,6 +2514,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .certificates-heading .highlight {
@@ -2596,6 +2618,33 @@ svg.ico {
   opacity: 1;
 }
 
+/* Before Swiper loads, keep the 25 slides in one row instead of a tall stack */
+.certificates .swiper:not(.swiper-initialized) {
+  overflow: hidden;
+  min-height: 380px;
+}
+
+.certificates .swiper:not(.swiper-initialized) .swiper-wrapper {
+  display: flex;
+  gap: 30px;
+}
+
+.certificates .swiper:not(.swiper-initialized) .swiper-slide {
+  flex: 0 0 calc((100% - 60px) / 3);
+}
+
+@media (max-width: 1023px) {
+  .certificates .swiper:not(.swiper-initialized) .swiper-slide {
+    flex-basis: calc((100% - 24px) / 2);
+  }
+}
+
+@media (max-width: 639px) {
+  .certificates .swiper:not(.swiper-initialized) .swiper-slide {
+    flex-basis: 100%;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Comics Section */
 
@@ -2606,6 +2655,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .interested .pen-title .highlight {
@@ -2632,6 +2682,7 @@ svg.ico {
   color: white;
   text-align: center;
   font-family: "Bangers", sans-serif;
+  text-transform: capitalize;
 }
 
 .comics .pen-title .highlight {
@@ -2842,7 +2893,7 @@ svg.ico {
   transform: translateX(-50%);
 }
 
-/* Tablet (481px - 991px) */
+/* Phone (up to 600px) */
 @media (max-width: 600px) {
   .comics {
     padding: 24px;
@@ -2850,418 +2901,369 @@ svg.ico {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Hero Section */
+/* Game Section */
 
-.heroes {
+.game button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.game [hidden] {
+  display: none !important;
+}
+
+.game {
+  min-height: 100vh;
+  padding: 36px 24px 64px;
+  border-radius: 25px;
+  border: 2px solid #141414;
+  color: #e8ecf4;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 18px;
+  background: #1f2937;
+  /* background: radial-gradient(900px 500px at 15% -10%, #12304f 0%, transparent 60%), radial-gradient(900px 500px at 90% 0%, #3a1218 0%, transparent 60%), #07090d; */
+}
+
+.game .top {
+  text-align: center;
+}
+
+.game .top h1 {
+  margin: 0;
+  font-family: "Bangers", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 64px;
+  letter-spacing: 3px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.game .top h1 span {
+  font-family: "Bangers", Impact, sans-serif;
+  color: #38a8ff;
+}
+
+.game .top h1 em {
+  font-family: "Bangers", Impact, sans-serif;
+  color: #ff4d57;
+  font-style: normal;
+}
+
+.game .top .rule {
+  margin: 12px auto 0;
+  max-width: 640px;
+  color: #9aa6b8;
+  font-size: 20px;
+}
+
+.game .modes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px 0 30px;
+}
+
+.game .modes .mode {
+  padding: 10px 28px;
+  border: 2px solid #2a3344;
+  border-radius: 999px;
+  background: #0e131c;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+  transition: background .2s, border-color .2s;
+}
+
+.game .modes .mode:hover {
+  border-color: #5a6a86;
+}
+
+.game .modes .mode.on {
+  background: #e8ecf4;
+  border-color: #e8ecf4;
+  color: #07090d;
+}
+
+.game .pick .teams {
+  display: grid;
+  grid-template-columns: 1fr 190px 1fr;
+  gap: 20px;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.game .pick .teams .team {
+  padding: 14px;
+  border: 2px solid #232b3a;
+  border-radius: 14px;
+  background: #0b1018;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.game .pick .teams .team.a.target {
+  border-color: #38a8ff;
+  box-shadow: 0 0 24px rgba(56, 168, 255, .25);
+}
+
+.game .pick .teams .team.b.target {
+  border-color: #ff4d57;
+  box-shadow: 0 0 24px rgba(255, 77, 87, .25);
+}
+
+.game .pick .teams .team h2 {
+  margin: 0 0 10px;
+  font-family: "Bangers", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 2px;
+}
+
+.game .pick .teams .team.a h2 {
+  color: #38a8ff;
+}
+
+.game .pick .teams .team.b h2 {
+  color: #ff4d57;
+}
+
+.game .pick .teams .team .slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.game .pick .teams .team .slots .slot {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-  isolation: isolate;
-  color: #e9f2f9;
-  font-family: "Barlow", system-ui, sans-serif;
-  text-align: left;
-  background: #060a11;
-  border: 2px solid #141414;
-  border-radius: 25px;
-  padding: 20px 0px;
-}
-
-.heroes.bg-ready {
-  background:
-    url("./Assets/Images/jonathan-thompson-mk1-mainmenu-title1thompson.jpg")
-      center / cover no-repeat,
-    #060a11;
-}
-
-.heroes .heroes__title {
-  flex: none;
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-  margin: 0;
-  text-transform: uppercase;
-  font-weight: 800;
-  font-size: clamp(2rem, 4vw, 3rem);
-  text-align: center;
-  line-height: 1.05;
-}
-
-.heroes .heroes__title .highlight {
-  color: #f5b83d;
-  text-shadow: 5px 5px 10px black;
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-}
-
-/* ---------- Layout: stage (1fr) + dock (auto) ---------- */
-
-.heroes .arena {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
-
-.heroes .arena .heroes__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.heroes .arena .stage {
-  position: relative;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-/* ---------- HUD (name, stats, bio) ---------- */
-
-.heroes .arena .stage .hud {
-  position: relative;
-  grid-row: 1;
-  align-self: start;
-  z-index: 3;
-  width: clamp(230px, 22vw, 330px);
-  margin-top: 10px;
-}
-
-.heroes .arena .stage .hud-left {
-  grid-column: 1;
-  margin-left: clamp(8px, 1.5vw, 24px);
-}
-
-.heroes .arena .stage .hud-right {
-  grid-column: 2;
-  justify-self: end;
-  margin-right: clamp(8px, 1.5vw, 24px);
-  text-align: right;
-}
-
-.heroes .arena .stage .hud .name {
-  display: flex;
   align-items: center;
-  gap: 1rem;
-  margin: 0;
-  font-weight: 800;
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  overflow-wrap: break-word;
-}
-
-.heroes .arena .stage .hud-right .name {
-  flex-direction: row-reverse;
-}
-
-.heroes .arena .stage .hud .name .tag {
-  flex: none;
-  padding: 0.3em 0.55em;
-  border-radius: 3px;
-  background: #3b9cff;
-  color: #04101c;
-  font:
-    700 clamp(11px, 1vw, 14px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  letter-spacing: 0.06em;
-}
-
-.heroes .arena .stage .hud-right .name .tag {
-  background: #ff4655;
-  color: #1c0407;
-}
-
-.heroes .arena .stage .hud .stats {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 10px 0 0;
-  padding: 0;
-  background: linear-gradient(#17324b, #0d1f33);
-  border: 1px solid #4bc8d955;
-  border-bottom: 3px solid #3fd0e0;
-}
-
-.heroes .arena .stage .hud .stats li {
-  padding: 5px 10px;
-  text-align: center;
-}
-
-.heroes .arena .stage .hud .stats li + li {
-  border-left: 1px solid #4bc8d922;
-}
-
-.heroes .arena .stage .hud .stats li .head {
-  display: flex;
   justify-content: center;
-  gap: 5px;
-  color: #9db3c6;
-  font:
-    600 clamp(9px, 0.75vw, 11px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  letter-spacing: 0.08em;
-}
-
-.heroes .arena .stage .hud .stats li .head svg {
-  width: 12px;
-  height: 12px;
-  flex: none;
-  fill: #3fd0e0;
-}
-
-.heroes .arena .stage .hud .stats li .val {
-  display: block;
-  margin-top: 3px;
-  font:
-    600 clamp(18px, 1.75vw, 27px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-
-.heroes .arena .stage .hud .bio {
-  max-width: 34ch;
-  margin: 10px 0 0;
-  font:
-    400 clamp(12px, 1vw, 15px) / 1.4 "Barlow",
-    system-ui,
-    sans-serif;
-}
-
-.heroes .arena .stage .hud-right .bio {
-  margin-left: auto;
-}
-
-/* the side that the next pick will fill */
-.heroes .arena[data-active="left"] .stage .hud-left .stats {
-  box-shadow: 0 0 0 1px #3b9cff;
-}
-
-.heroes .arena[data-active="right"] .stage .hud-right .stats {
-  box-shadow: 0 0 0 1px #ff4655;
-}
-
-/* ---------- Fighters ---------- */
-
-.heroes .arena .stage .fighter {
-  position: absolute;
-  top: 0;
-  height: 100vh;
-  width: 45%;
-  z-index: 1;
-}
-
-.heroes .arena .stage .fighter-left {
-  left: 9%;
-}
-
-.heroes .arena .stage .fighter-right {
-  right: 9%;
-}
-
-.heroes .arena .stage .fighter .mv {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  opacity: 0;
-}
-
-.heroes .arena .stage .fighter.ready .mv {
-  opacity: 1;
-}
-
-/* stand-in card shown until the 3D model is drawn (or if it never loads) */
-.heroes .arena .stage .fighter .ghost {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  height: 52%;
-  aspect-ratio: 3 / 4;
-  transform: translateX(-50%);
+  min-height: 128px;
+  padding: 0;
+  border: 2px dashed #2a3344;
+  border-radius: 10px;
+  background: #0e131c;
+  color: #7a88a0;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 34px;
   overflow: hidden;
-  border-radius: 3px;
-  opacity: 0.9;
-  pointer-events: none;
 }
 
-.heroes .arena .stage .fighter .ghost img {
+.game .pick .teams .team .slots .slot.full {
+  border-style: solid;
+  padding-bottom: 6px;
+  color: #e8ecf4;
+}
+
+.game .pick .teams .team .slots .slot.full:hover {
+  filter: brightness(1.25);
+}
+
+.game .pick .teams .team .slots .slot .pic {
+  position: relative;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  height: 92px;
+  overflow: hidden;
 }
 
-.heroes .arena .stage .fighter.ready .ghost {
-  visibility: hidden;
+.game .pick .teams .team .slots .slot .name {
+  margin-top: 4px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
 }
 
-.heroes .arena .stage .fighter.is-loser .mv,
-.heroes .arena .stage .fighter.is-loser .ghost {
-  filter: grayscale(1) brightness(0.55);
-}
-
-/* ---------- VS and K.O. (centred in the stage) ---------- */
-
-.heroes .arena .stage .vs,
-.heroes .arena .stage .ko {
+.game .pick .teams .team .slots .slot .x {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  pointer-events: none;
-  user-select: none;
+  top: 4px;
+  right: 6px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  text-shadow: 0 0 4px #000;
 }
 
-.heroes .arena .stage .vs {
-  font:
-    italic 800 clamp(64px, 11vw, 170px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  color: transparent;
-  -webkit-text-stroke: 3px #f5b83d;
+.game .pick .teams .team .syn {
+  min-height: 30px;
+  margin-top: 12px;
 }
 
-.heroes .arena[data-result] .stage .vs {
-  visibility: hidden;
+.game .badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .5px;
 }
 
-.heroes .arena .stage .ko {
-  text-align: center;
-  white-space: nowrap;
+.game .badge.on {
+  background: #1f3b22;
+  border: 1px solid #4cd964;
+  color: #8dff9f;
 }
 
-.heroes .arena .stage .ko b {
-  display: block;
-  color: #f5b83d;
-  text-shadow: 4px 3px 0 #000;
-  font:
-    italic 800 clamp(64px, 11vw, 170px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
+.game .badge.off {
+  background: #141a25;
+  border: 1px solid #2a3344;
+  color: #8391a8;
 }
 
-.heroes .arena .stage .ko span {
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  text-shadow: 0 2px 10px #000;
-  font:
-    700 clamp(18px, 2vw, 30px) / 1.2 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-}
-
-/* ---------- Dock: P1 | Fight | P2, then the roster ---------- */
-
-.heroes .arena .dock {
+.game .pick .teams .mid {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  z-index: 3;
-  padding: 0 12px clamp(10px, 2vh, 22px);
+  padding-top: 24px;
+  text-align: center;
 }
 
-.heroes .arena .dock .versus-bar {
-  display: flex;
-  align-items: stretch;
-  transform: skewX(-12deg);
+.game .pick .teams .mid .vs {
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 70px;
+  line-height: 1;
+  color: #ffd23f;
+  text-shadow: 3px 3px 0 #000;
 }
 
-.heroes .arena .dock .versus-bar button {
+.game .pick .teams .mid .fight {
+  width: 100%;
+  padding: 12px 10px;
   border: 0;
-  cursor: pointer;
-  font:
-    700 clamp(20px, 1.9vw, 28px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  letter-spacing: 0.05em;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffd23f, #f08a00);
+  color: #1a1100;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 30px;
+  letter-spacing: 2px;
+  transition: transform .15s, filter .2s;
 }
 
-.heroes .arena .dock .versus-bar button span {
-  display: inline-block;
-  transform: skewX(12deg);
+.game .pick .teams .mid .fight:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
 }
 
-.heroes .arena .dock .versus-bar .pbtn {
-  padding: 12px clamp(20px, 2.4vw, 38px);
-  opacity: 0.5;
-}
-
-.heroes .arena .dock .versus-bar .pbtn.p1 {
-  background: #3b9cff;
-  color: #04101c;
-}
-
-.heroes .arena .dock .versus-bar .pbtn.p2 {
-  background: #ff4655;
-  color: #1c0407;
-}
-
-.heroes .arena .dock .versus-bar .pbtn[aria-pressed="true"] {
-  opacity: 1;
-  box-shadow: inset 0 -4px 0 #fff;
-}
-
-.heroes .arena .dock .versus-bar .pbtn:hover {
-  opacity: 1;
-}
-
-.heroes .arena .dock .versus-bar .fight-btn {
-  padding: 12px clamp(30px, 3.6vw, 60px);
-  background: #f5b83d;
-  color: #1a1206;
-}
-
-.heroes .arena .dock .versus-bar .fight-btn:hover {
-  background: #ffc95a;
-}
-
-.heroes .arena .dock .versus-bar .fight-btn:active {
-  background: #e0a22a;
-}
-
-.heroes .arena .dock .versus-bar button:disabled {
+.game .pick .teams .mid .fight:disabled {
+  filter: grayscale(1) brightness(.45);
   cursor: not-allowed;
 }
 
-.heroes .arena .dock .versus-bar .fight-btn:disabled {
-  background: #a98430;
+.game .pick .teams .mid .hint {
+  margin: 0;
+  color: #93a0b6;
+  font-size: 16px;
 }
 
-/* The full line sits at the bottom. Extra cards wrap onto a new line ABOVE it. */
-.heroes .arena .dock .roster {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  justify-content: center;
+.game .pick .roster {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
   gap: 10px;
-  width: 100%;
+  max-width: 1180px;
+  margin: 28px auto 0;
 }
 
-.heroes .arena .dock .roster .tile {
+.game .pick .roster .hero {
   position: relative;
-  flex: none;
-  width: clamp(72px, 7vw, 100px);
-  aspect-ratio: 3 / 4;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 8px;
+  border: 2px solid;
+  border-radius: 12px;
+  background: #0e131c;
   overflow: hidden;
-  border: 1px solid #3a3a42;
-  border-radius: 2px;
-  background: #22252e;
-  cursor: pointer;
+  text-align: center;
+  transition: transform .15s, filter .2s;
 }
 
-.heroes .arena .dock .roster .tile img {
+.game .pick .roster .hero:hover {
+  transform: translateY(-3px);
+}
+
+.game .pick .roster .hero .pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.game .pick .roster .hero .pic .tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.game .pick .roster .hero .name {
+  margin-top: 6px;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.game .pick .roster .hero .stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 6px;
+  margin: 5px 8px 0;
+  color: #aab5c8;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.game .pick .roster .hero .stats b {
+  margin-right: 4px;
+  color: #7a88a0;
+  font-weight: 700;
+}
+
+.game .pick .roster .hero.in-a {
+  box-shadow: 0 0 0 3px #38a8ff, 0 0 22px rgba(56, 168, 255, .45);
+}
+
+.game .pick .roster .hero.in-a .pic .tag {
+  background: #1a7fd0;
+}
+
+.game .pick .roster .hero.in-b {
+  box-shadow: 0 0 0 3px #ff4d57, 0 0 22px rgba(255, 77, 87, .45);
+}
+
+.game .pick .roster .hero.in-b .pic .tag {
+  background: #d2323c;
+}
+
+.game .pick .roster .hero.taken {
+  filter: grayscale(1) brightness(.4);
+  cursor: not-allowed;
+}
+
+.game .pick .roster .hero.taken:hover {
+  transform: none;
+}
+
+.game .pic .ini {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 44px;
+  color: rgba(255, 255, 255, .35);
+}
+
+.game .pic img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3270,100 +3272,866 @@ svg.ico {
   object-position: top center;
 }
 
-/* dims cards that are not selected */
-.heroes .arena .dock .roster .tile::after {
-  content: "";
+.game .pick .legend {
+  max-width: 1180px;
+  margin: 26px auto 0;
+  padding: 12px 18px;
+  border: 1px solid #232b3a;
+  border-radius: 12px;
+  background: #0b1018;
+  color: #9aa6b8;
+}
+
+.game .pick .legend summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #e8ecf4;
+}
+
+.game .pick .legend ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.game .pick .legend ul li {
+  margin: 4px 0;
+}
+
+.game .pick .legend ul li b {
+  color: #8dff9f;
+}
+
+.game .pick .legend p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: #8391a8;
+}
+
+.game .battle .bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1180px;
+  margin: 0 auto 18px;
+}
+
+.game .battle .bar .info {
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.game .battle .bar .speed {
+  display: flex;
+  gap: 8px;
+}
+
+.game .battle .bar .speed button {
+  min-width: 54px;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 2px solid #2a3344;
+  border-radius: 8px;
+  background: #0e131c;
+  font-weight: 700;
+}
+
+.game .battle .bar .speed button.on {
+  border-color: #ffd23f;
+  color: #ffd23f;
+}
+
+.game .battle .arena {
+  display: flex;
+  align-items: center;
+  max-width: 1180px;
+  min-height: 340px;
+  margin: 0 auto;
+}
+
+.game .battle .arena .side {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+}
+
+.game .battle .arena .side.a {
+  flex-direction: row-reverse;
+}
+
+.game .battle .arena .center {
+  width: 190px;
+  flex: none;
+  text-align: center;
+}
+
+.game .battle .arena .center .vs {
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 72px;
+  line-height: 1;
+  color: #ffd23f;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.game .battle .arena .center .log {
+  min-height: 48px;
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 20px;
+  color: #cfd7e6;
+}
+
+.game .battle .arena .side .card {
+  position: relative;
+  width: clamp(110px, 12vw, 154px);
+  border-radius: 12px;
+  transform: scale(.92);
+  opacity: .78;
+  transition: transform .3s, opacity .3s, filter .4s;
+}
+
+.game .battle .arena .side .card.active {
+  transform: translateY(-10px) scale(1.07);
+  opacity: 1;
+  z-index: 2;
+}
+
+.game .battle .arena .side.a .card.active .face {
+  box-shadow: 0 0 30px rgba(56, 168, 255, .6);
+}
+
+.game .battle .arena .side.b .card.active .face {
+  box-shadow: 0 0 30px rgba(255, 77, 87, .6);
+}
+
+.game .battle .arena .side .card.ko {
+  transform: scale(.88);
+  opacity: .9;
+  filter: grayscale(1) brightness(.5);
+}
+
+.game .battle .arena .side .card .face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid;
+  border-radius: 12px;
+  background: #0e131c;
+  overflow: hidden;
+  transition: box-shadow .3s;
+}
+
+.game .battle .arena .side .card .face .pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.game .battle .arena .side .card .face .name {
+  display: block;
+  padding: 6px 4px 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.game .battle .arena .side .card .face .hp {
+  position: relative;
+  display: block;
+  height: 10px;
+  margin: 6px 8px 0;
+  border-radius: 5px;
+  background: #1b2231;
+  overflow: hidden;
+}
+
+.game .battle .arena .side .card .face .hp .fill {
   position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0.3;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2fd35b, #8dff9f);
+  transition: width .25s;
+}
+
+.game .battle .arena .side .card .face .hp .fill.low {
+  background: linear-gradient(90deg, #e03131, #ff8a5c);
+}
+
+.game .battle .arena .side .card .face .num {
+  display: block;
+  padding: 3px 0 7px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #8d99ae;
+}
+
+.game .battle .arena .side .card .stamp {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  padding: 2px 12px;
+  border: 4px solid #ff3b3b;
+  border-radius: 6px;
+  color: #ff3b3b;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 42px;
+  letter-spacing: 2px;
+  line-height: 1.1;
+  background: rgba(0, 0, 0, .55);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-18deg);
   pointer-events: none;
 }
 
-.heroes .arena .dock .roster .tile:hover:not([aria-disabled="true"]) {
-  transform: translateY(-4px);
-  border-color: #8a8a96;
+.game .battle .arena .side .card.ko .stamp {
+  animation: gameStamp .35s cubic-bezier(.2, 1.6, .4, 1) forwards;
 }
 
-.heroes .arena .dock .roster .tile:hover::after,
-.heroes .arena .dock .roster .tile[data-p1]::after,
-.heroes .arena .dock .roster .tile[data-p2]::after {
+.game .battle .arena .side .card .face .pic .float {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 3;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 34px;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 2px 2px 0 #000;
+  transform: translateX(-50%);
+  animation: gameFloat .8s ease-out forwards;
+  pointer-events: none;
+}
+
+.game .battle .arena .side .card .face .pic .float.crit {
+  color: #ffd23f;
+  font-size: 46px;
+}
+
+.game .battle .arena .side .card .face .pic .float.miss {
+  color: #9aa6b8;
+  font-size: 28px;
+}
+
+.game .battle .synrow {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1180px;
+  min-height: 34px;
+  margin: 18px auto 0;
+}
+
+.game .battle .result {
+  position: relative;
+  overflow: hidden;
+  max-width: 760px;
+  margin: 26px auto 0;
+  padding: 22px 26px;
+  border: 2px solid #2a3344;
+  border-radius: 16px;
+  background: #0b1018;
+  text-align: center;
+}
+
+.game .battle .result.win {
+  border-color: #4cd964;
+  box-shadow: 0 0 34px rgba(76, 217, 100, .3);
+  animation: gameGlow 1.6s ease-in-out infinite alternate;
+}
+
+.game .battle .result.lose {
+  border-color: #ff3b3b;
+}
+
+.game .battle .result .banner {
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 58px;
+  letter-spacing: 3px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #000;
+  animation: gameBanner .5s cubic-bezier(.2, 1.5, .4, 1);
+}
+
+.game .battle .result.win .banner {
+  color: #8dff9f;
+}
+
+.game .battle .result.lose .banner {
+  color: #ff5a5f;
+}
+
+.game .battle .result .banner.a {
+  color: #38a8ff;
+}
+
+.game .battle .result .banner.b {
+  color: #ff4d57;
+}
+
+.game .battle .result .sub {
+  margin: 8px 0 0;
+  color: #9aa6b8;
+  font-size: 22px;
+}
+
+.game .battle .result ul {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.game .battle .result ul li {
+  padding: 6px 0;
+  border-top: 1px solid #1c2433;
+  color: #cfd7e6;
+}
+
+.game .battle .result ul li b {
+  color: #fff;
+}
+
+.game .battle .result .actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.game .battle .result .actions button {
+  padding: 10px 26px;
+  border: 2px solid #2a3344;
+  border-radius: 10px;
+  background: #0e131c;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.game .battle .result .actions button.main {
+  border: 0;
+  background: linear-gradient(180deg, #ffd23f, #f08a00);
+  color: #1a1100;
+}
+
+@keyframes gameLungeA {
+  0% {
+    transform: translateX(0);
+  }
+
+  40% {
+    transform: translateX(48px) scale(1.06);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes gameLungeB {
+  0% {
+    transform: translateX(0);
+  }
+
+  40% {
+    transform: translateX(-48px) scale(1.06);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes gameShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-9px) rotate(-2deg);
+  }
+
+  40% {
+    transform: translateX(9px) rotate(2deg);
+  }
+
+  60% {
+    transform: translateX(-6px);
+  }
+
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes gameFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.6);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80px) scale(1);
+  }
+}
+
+@keyframes gameStamp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-18deg) scale(3);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-18deg) scale(1);
+  }
+}
+
+@keyframes gameGlow {
+  from {
+    box-shadow: 0 0 18px rgba(76, 217, 100, .2);
+  }
+
+  to {
+    box-shadow: 0 0 44px rgba(76, 217, 100, .5);
+  }
+}
+
+.game .battle .arena .side .card .face.lunge-a {
+  animation: gameLungeA .28s ease-out;
+}
+
+.game .battle .arena .side .card .face.lunge-b {
+  animation: gameLungeB .28s ease-out;
+}
+
+.game .battle .arena .side .card .face.shake {
+  animation: gameShake .3s ease-out;
+}
+
+.game .battle .arena .side .card .face .hp .trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 5px;
+  background: #fff;
+  opacity: .85;
+  transition: width .6s .35s;
+}
+
+.game .pick .legend ul li.locked {
+  color: #7a88a0;
+}
+
+.game .pick .legend ul li.found b {
+  color: #8dff9f;
+}
+
+.game .toast {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 60;
+  padding: 10px 28px;
+  border: 2px solid #ffd23f;
+  border-radius: 12px;
+  background: rgba(20, 16, 4, .96);
+  text-align: center;
+  box-shadow: 0 0 36px rgba(255, 210, 63, .45);
+  transform: translateX(-50%);
+  animation: gameToast 3s both;
+  pointer-events: none;
+}
+
+.game .toast b {
+  display: block;
+  font-family: "Bangers", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: #ffd23f;
+}
+
+.game .toast span {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.game .battle {
+  position: relative;
+}
+
+.game .battle .intro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26%;
+  z-index: 8;
+  text-align: center;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 92px;
+  line-height: 1;
+  letter-spacing: 4px;
+  text-shadow: 4px 4px 0 #000;
+  pointer-events: none;
+  animation: gameIntro 1.2s both;
+}
+
+.game .battle .intro small {
+  display: block;
+  margin-top: 6px;
+  font-size: 34px;
+  letter-spacing: 6px;
+}
+
+.game .battle .arena.quake {
+  animation: gameQuake .35s;
+}
+
+.game .battle .arena .side .card .face .hitfx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #fff;
   opacity: 0;
+  pointer-events: none;
 }
 
-/* a hero that is already picked cannot be pressed again */
-.heroes .arena .dock .roster .tile[aria-disabled="true"] {
+.game .battle .arena .side .card .face .hitfx.on {
+  animation: gameHit .25s ease-out;
+}
+
+.game .battle .arena .side .card.deal {
+  animation: gameDeal .5s backwards;
+}
+
+.game .battle .result .confetti {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 15px;
+  opacity: 0;
+  pointer-events: none;
+  animation: gameConfetti 2.6s ease-in forwards;
+}
+
+.game .mini {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 8px 16px;
+  border-radius: 0 0 18px 18px;
+  background: rgba(7, 9, 13, .96);
+  backdrop-filter: blur(6px);
+}
+
+.game .mini .grp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game .mini .grp.b {
+  flex-direction: row-reverse;
+}
+
+.game .mini .thumb {
+  position: relative;
+  width: 46px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0e131c;
+}
+
+.game .mini .thumb .pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.game .mini .thumb .x {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 0 0 4px #000;
+}
+
+.game .mini .thumb:hover {
+  filter: brightness(1.25);
+}
+
+.game .mini .blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 56px;
+  border: 2px dashed #2a3344;
+  border-radius: 8px;
+  color: #7a88a0;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 22px;
+}
+
+.game .mini .note {
+  color: #7d8aa1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.game .mini .go {
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffd23f, #f08a00);
+  color: #1a1100;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.game .mini .go:disabled {
+  filter: grayscale(1) brightness(.45);
   cursor: not-allowed;
 }
 
-.heroes .arena .dock .roster .tile .tab {
-  position: absolute;
-  top: 0;
-  z-index: 2;
-  display: none;
-  padding: 3px 8px 2px;
-  background: #0b0b0e;
-  color: #fff;
-  font:
-    700 clamp(12px, 1vw, 15px) / 1 "Barlow Condensed",
-    "Arial Narrow",
-    sans-serif;
-  letter-spacing: 0.06em;
+.game .mini .badge {
+  white-space: nowrap;
 }
 
-.heroes .arena .dock .roster .tile .tab.p1 {
-  left: 0;
-  border-bottom: 2px solid #3b9cff;
-}
-
-.heroes .arena .dock .roster .tile .tab.p2 {
-  right: 0;
-  border-bottom: 2px solid #ff4655;
-}
-
-.heroes .arena .dock .roster .tile[data-p1] .tab.p1,
-.heroes .arena .dock .roster .tile[data-p2] .tab.p2 {
-  display: block;
-}
-
-.heroes .arena .dock .roster .tile[data-p1] {
-  border-color: #3b9cff;
-  box-shadow:
-    0 0 0 2px #3b9cff,
-    0 0 18px 2px #3b9cff88;
-}
-
-.heroes .arena .dock .roster .tile[data-p2] {
-  border-color: #ff4655;
-  box-shadow:
-    0 0 0 2px #ff4655,
-    0 0 18px 2px #ff465588;
-}
-
-.heroes .arena .dock .roster .tile:focus-visible,
-.heroes .arena .dock .versus-bar button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-
-/* Tablet (481px - 991px) */
-@media (max-width: 991px) {
-  .heroes .arena .stage .hud .stats li {
-    padding: 5px 4px;
+@keyframes gameToast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(.8);
   }
 
-  .heroes .arena .stage .fighter .ghost {
-    max-width: 100%;
+  10% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+
+  16% {
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
   }
 }
 
-@media (max-width: 767px) {
-  .heroes .arena .stage .hud .name {
-    font-size: 1.7rem;
-    gap: 0.6rem;
+@keyframes gameIntro {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+
+  16% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(.9);
   }
 }
 
+@keyframes gameQuake {
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-6px, 3px);
+  }
+
+  40% {
+    transform: translate(6px, -3px);
+  }
+
+  60% {
+    transform: translate(-4px, -2px);
+  }
+
+  80% {
+    transform: translate(4px, 2px);
+  }
+}
+
+@keyframes gameHit {
+  0% {
+    opacity: .85;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gameDeal {
+  0% {
+    opacity: 0;
+    translate: 0 -50px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes gameSlam {
+  0% {
+    transform: translateY(-16px) rotate(-3deg);
+  }
+
+  60% {
+    transform: translateY(4px) rotate(1deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes gameWin {
+  from {
+    transform: translateY(0);
+    box-shadow: 0 0 18px rgba(255, 210, 63, .5);
+  }
+
+  to {
+    transform: translateY(-8px);
+    box-shadow: 0 0 44px rgba(255, 210, 63, .95);
+  }
+}
+
+@keyframes gameConfetti {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(360px) rotate(600deg);
+  }
+}
+
+@keyframes gameBanner {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.game .battle .arena .side .card.ko .face {
+  animation: gameSlam .4s ease-out;
+}
+
+.game .battle .arena .side .card .face.winner {
+  animation: gameWin .9s ease-in-out infinite alternate;
+}
+
+@media (max-width: 980px) {
+  .game .pick .teams {
+    grid-template-columns: 1fr;
+  }
+
+  .game .pick .roster {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game .battle .arena {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .game .battle .arena .side {
+    flex: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .game .battle .arena .side.a {
+    flex-direction: row;
+  }
+
+  .game .battle .arena .center {
+    order: -1;
+    width: 100%;
+  }
+
+  .game .top h1 {
+    font-size: 44px;
+  }
+
+  .game .mini {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .game .mini .badge,
+  .game .mini .note {
+    display: none;
+  }
+
+  .game .mini .thumb,
+  .game .mini .blank {
+    width: 38px;
+    height: 48px;
+  }
+}
 /* -------------------------------------------------------------------------- */
 /* Remarkable */
 
@@ -3375,7 +4143,7 @@ svg.ico {
   background-color: #1f2937;
   background-position: center top;
   background-size: cover;
-  width: 100vw;
+  width: 100%;
   padding: 0px;
   position: relative;
   overflow: hidden;
@@ -3390,6 +4158,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .remarkable-heading .highlight {
@@ -3407,6 +4176,11 @@ svg.ico {
   justify-content: center;
   gap: 20px;
   padding: 20px;
+}
+
+/* reserve space until script.js fills it, so the page does not jump */
+.cards-list:not(:has(*)) {
+  min-height: 1000px;
 }
 
 /* Memory Card - Matching your original style */
@@ -3578,7 +4352,7 @@ svg.ico {
   }
 }
 
-/* Tablet (481px - 991px) */
+/* Phone (up to 600px) */
 @media (max-width: 600px) {
   .remarkable {
     padding: 20px;
@@ -3590,7 +4364,7 @@ svg.ico {
 /* Billboard */
 
 .billboard {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -3608,6 +4382,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .billboard .billboard-title .highlight {
@@ -3629,7 +4404,7 @@ svg.ico {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* border-radius: 14px; */
+  border-radius: 15px;
   font-weight: 800;
   font-size: clamp(1rem, 2.6vw, 2.4rem);
   color: white;
@@ -3696,7 +4471,7 @@ svg.ico {
   grid-row-start: 5;
   background: #c8d6e5;
 }
-/* Tablet (481px - 991px) */
+/* Small tablet and phone (up to 767px) */
 @media (max-width: 767px) {
   .billboard {
     height: 75vh;
@@ -3714,7 +4489,7 @@ svg.ico {
 /* Construction */
 
 .construction {
-  width: 100vw;
+  width: 100%;
   height: 500px;
   position: relative;
 }
@@ -3726,6 +4501,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .construction-heading .highlight {
@@ -3764,7 +4540,7 @@ svg.ico {
   z-index: 5;
 }
 
-/* Tablet (481px - 991px) */
+/* Small tablet and phone (up to 767px) */
 @media (max-width: 767px) {
   .construction p {
     font-size: 20px;
@@ -3803,6 +4579,7 @@ svg.ico {
   margin-bottom: 40px;
   color: white;
   text-align: center;
+  text-transform: capitalize;
 }
 
 .contact .contact-title .highlight {
@@ -4004,7 +4781,7 @@ svg.ico {
   }
 }
 
-/* Tablet (481px - 991px) */
+/* Tablet (up to 991px) */
 @media (max-width: 991px) {
   .contact .letter .submit-button {
     width: auto;
@@ -4191,46 +4968,4 @@ svg.ico {
   background: linear-gradient(200deg, #4837ff 0%, #ff7070 50%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-
-
-/* ---------------------------------------------------------------------------
-   Performance: reserve space for sections that are filled in by script.js,
-   so lazy-built content doesn't make the page jump (and so scroll-triggered
-   loading is spread out instead of firing all at once).
-   --------------------------------------------------------------------------- */
-.cards-grid:not(:has(*)) {
-  min-height: 900px;
-}
-.career .content-grid:not(:has(#detail-panel > *)) {
-  min-height: 520px;
-}
-#cardsCol:not(:has(*)) {
-  min-height: 1000px;
-}
-.cards-list:not(:has(*)) {
-  min-height: 1000px;
-}
-
-/* Before Swiper loads, keep the 25 slides in one row instead of a tall stack */
-.certificates .swiper:not(.swiper-initialized) {
-  overflow: hidden;
-  min-height: 380px;
-}
-.certificates .swiper:not(.swiper-initialized) .swiper-wrapper {
-  display: flex;
-  gap: 30px;
-}
-.certificates .swiper:not(.swiper-initialized) .swiper-slide {
-  flex: 0 0 calc((100% - 60px) / 3);
-}
-@media (max-width: 1023px) {
-  .certificates .swiper:not(.swiper-initialized) .swiper-slide {
-    flex-basis: calc((100% - 24px) / 2);
-  }
-}
-@media (max-width: 639px) {
-  .certificates .swiper:not(.swiper-initialized) .swiper-slide {
-    flex-basis: 100%;
-  }
 }

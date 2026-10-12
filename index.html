@@ -9,10 +9,12 @@
   <meta name="author" content="Mohamed Samir">
   <meta name="theme-color" content="#101826">
   <link rel="canonical" href="https://moknight93.github.io/Portfolio/">
-  <link rel="icon" href="./Assets/Images/spider.ico">
+  <link rel="icon" href="./Assets/Images/spider.ico" sizes="any">
 
+  
   <!-- Link preview (WhatsApp, LinkedIn, Facebook, Telegram...) -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Mohamed Samir">
   <meta property="og:title" content="Mohamed Samir | Software Engineer">
   <meta property="og:description" content="Full-Stack, Data & AI Engineer — Powered by Innovation.">
@@ -21,12 +23,17 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mohamed Samir portfolio preview">
+  <link rel="apple-touch-icon" sizes="180x180" href="./Assets/Images/TwoFaces180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./Assets/Images/TwoFaces192.png">
+
 
   <!-- X / Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mohamed Samir | Software Engineer">
+  <meta name="twitter:image:alt" content="Mohamed Samir Portfolio Preview">
   <meta name="twitter:description" content="Full-Stack, Data & AI Engineer — Powered by Innovation.">
   <meta name="twitter:image" content="https://moknight93.github.io/Portfolio/Assets/Images/TwoFaces.png">
+
 
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <link rel="dns-prefetch" href="https://lottie.host">
@@ -39,14 +46,35 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css">
   <link rel="stylesheet" href="./styles.css">
 
+
   <!-- Fonts are only used below the fold, so they must not block the first paint -->
   <link rel="stylesheet" media="print" onload="this.media='all'"
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
   <noscript>
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
   </noscript>
 
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Mohamed Samir",
+    "jobTitle": "Software Engineer",
+    "url": "https://moknight93.github.io/Portfolio/",
+    "image": "https://moknight93.github.io/Portfolio/Assets/Images/TwoFaces.png",
+    "sameAs": [
+      "https://github.com/moknight93",
+      "https://www.linkedin.com/in/mohamed-samir-a7a365442",
+      "https://t.me/mohamedsamir093",
+      "https://wa.me/+201272964500"
+    ]
+  }
+  </script>
+  
+  
   <script src="./script.js" defer></script>
 </head>
 
@@ -60,7 +88,7 @@
       <h1>Better experience on laptop or PC</h1>
       <nav class="mobile-notice-links" aria-label="My links">
         <a href="./Assets/Pdf/Mohamed Samir CV.pdf" target="_blank" title="My CV">CV</a>
-        <a href="https://www.linkedin.com/in/mohamed-samir-5a2354224/" target="_blank" title="My LinkedIn Page">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/mohamed-samir-a7a365442" target="_blank" title="My LinkedIn Page">LinkedIn</a>
         <a href="https://wa.me/+201272964500" target="_blank" title="WhatsApp">WhatsApp</a>
         <a href="https://github.com/MoKnight93" target="_blank" title="My Github Page">GitHub</a>
       </nav>
@@ -89,7 +117,7 @@
               <img decoding="async" loading="lazy" src="https://go-skill-icons.vercel.app/api/icons?i=github"
                 alt="GitHub" class="logo-img" title="GitHub">
             </a>
-            <a href="https://www.linkedin.com/in/mohamed-samir-5a2354224/" target="_blank" title="My Linkedin Profile">
+            <a href="https://www.linkedin.com/in/mohamed-samir-a7a365442" target="_blank" title="My Linkedin Profile">
               <img decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn"
                 class="logo-img" title="LinkedIn">
             </a>
@@ -231,7 +259,7 @@
           src="./Assets/Images/Collectibles/lovlyspider.png" alt=""></div>
     </section>
 
-    <!-- Memory Game Section -->
+    <!-- Memory Section -->
     <section class="memory container my-5" id="memory-game">
       <h1 class="memory-heading text-center">
         Match My <span class="highlight">Photos</span>
@@ -331,434 +359,426 @@
     </section>
 
     <!-- Skills Section -->
-    <section class="skills my-5">
-      <div class="container-fluid py-5">
-        <div class="container text mb-5">My <span>Skills</span></div>
-        <div class="skill-group container">
-          <div class="skill-category cat-lang">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Languages</h2>
+    <section class="skills container my-5">
+      <div class="skill-text">My <span class="highlight">Skills</span></div>
+      <div class="skill-group">
+        <div class="skill-category cat-lang">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Languages</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=c" alt="C"></div><span class="skill-icon-label">C</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=c"
-                    alt="C"></div><span class="skill-icon-label">C</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=cpp" alt="C++"></div><span class="skill-icon-label">C++</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=python" alt="Python"></div><span
-                  class="skill-icon-label">Python</span>
-              </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=cpp" alt="C++"></div><span class="skill-icon-label">C++</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=python" alt="Python"></div><span
+                class="skill-icon-label">Python</span>
             </div>
           </div>
-          <div class="skill-category cat-front">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Front-End</h2>
+        </div>
+        <div class="skill-category cat-front">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Front-End</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=html" alt="HTML"></div><span class="skill-icon-label">HTML</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=html" alt="HTML"></div><span
-                  class="skill-icon-label">HTML</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=css" alt="CSS"></div><span class="skill-icon-label">CSS</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=sass" alt="Sass"></div><span
-                  class="skill-icon-label">SCSS</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=bootstrap" alt="Bootstrap"></div>
-                <span class="skill-icon-label">Bootstrap</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind"></div><span
-                  class="skill-icon-label">Tailwind</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=js"
-                    alt="JavaScript"></div><span class="skill-icon-label">JavaScript</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=ts"
-                    alt="TypeScript"></div><span class="skill-icon-label">TypeScript</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=react" alt="React"></div><span
-                  class="skill-icon-label">React</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=reactbootstrap" alt="reactbootstrap"></div>
-                <span class="skill-icon-label">reactbootstrap</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=vue" alt="Vue"></div><span
-                  class="skill-icon-label">Vue.js</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=vite" alt="Vite"></div><span
-                  class="skill-icon-label">Vite</span>
-              </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=css" alt="CSS"></div><span class="skill-icon-label">CSS</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=sass" alt="Sass"></div><span class="skill-icon-label">SCSS</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=bootstrap" alt="Bootstrap"></div>
+              <span class="skill-icon-label">Bootstrap</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind"></div><span
+                class="skill-icon-label">Tailwind</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=js" alt="JavaScript"></div><span
+                class="skill-icon-label">JavaScript</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=ts" alt="TypeScript"></div><span
+                class="skill-icon-label">TypeScript</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=react" alt="React"></div><span class="skill-icon-label">React</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=reactbootstrap" alt="reactbootstrap"></div>
+              <span class="skill-icon-label">reactbootstrap</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=vue" alt="Vue"></div><span class="skill-icon-label">Vue.js</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=vite" alt="Vite"></div><span class="skill-icon-label">Vite</span>
             </div>
           </div>
-          <div class="skill-category cat-back">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Back-End</h2>
+        </div>
+        <div class="skill-category cat-back">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Back-End</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=nodejs" alt="Node.js"></div><span
+                class="skill-icon-label">Node.js</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=nodejs" alt="Node.js"></div><span
-                  class="skill-icon-label">Node.js</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=express" alt="Express"></div><span
-                  class="skill-icon-label">Express</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB"></div><span
-                  class="skill-icon-label">MongoDB</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=fastapi" alt="FastAPI"></div><span
-                  class="skill-icon-label">FastAPI</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=flask" alt="Flask"></div><span
-                  class="skill-icon-label">Flask</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=django" alt="Django"></div><span
-                  class="skill-icon-label">Django</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=api" alt="API"></div>
-                <span class="skill-icon-label">api</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=postman" alt="Postman"></div><span
-                  class="skill-icon-label">Postman</span>
-              </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=express" alt="Express"></div><span
+                class="skill-icon-label">Express</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB"></div><span
+                class="skill-icon-label">MongoDB</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=fastapi" alt="FastAPI"></div><span
+                class="skill-icon-label">FastAPI</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=flask" alt="Flask"></div><span class="skill-icon-label">Flask</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=django" alt="Django"></div><span
+                class="skill-icon-label">Django</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=api" alt="API"></div>
+              <span class="skill-icon-label">api</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=postman" alt="Postman"></div><span
+                class="skill-icon-label">Postman</span>
             </div>
           </div>
-          <div class="skill-category cat-ai">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>AI & ML</h2>
+        </div>
+        <div class="skill-category cat-ai">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>AI & ML</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=pytorch" alt="PyTorch"></div><span
+                class="skill-icon-label">PyTorch</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=pytorch" alt="PyTorch"></div><span
-                  class="skill-icon-label">PyTorch</span>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=sklearn" alt="Sklearn"></div><span
+                class="skill-icon-label">Scikit-learn</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=tensorflow" alt="TensorFlow"></div>
+              <span class="skill-icon-label">TensorFlow</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=mlflow" alt="mlflow">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=sklearn" alt="Sklearn"></div><span
-                  class="skill-icon-label">Scikit-learn</span>
+              <span class="skill-icon-label">mlflow</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=googlecolab" alt="Google Colab"></div><span
+                class="skill-icon-label">Google Colab</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=huggingface" alt="Huggingface"></div><span
+                class="skill-icon-label">Hugging face</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=kaggle" alt="Kaggle">
+              </div><span class="skill-icon-label">Kaggle</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=azure" alt="Azure">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=tensorflow" alt="TensorFlow"></div>
-                <span class="skill-icon-label">TensorFlow</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=mlflow" alt="mlflow">
-                </div>
-                <span class="skill-icon-label">mlflow</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=googlecolab" alt="Google Colab"></div><span
-                  class="skill-icon-label">Google Colab</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=huggingface" alt="Huggingface"></div><span
-                  class="skill-icon-label">Hugging face</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=kaggle" alt="Kaggle">
-                </div><span class="skill-icon-label">Kaggle</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=azure" alt="Azure">
-                </div>
-                <span class="skill-icon-label">Azure</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=aws" alt="AWS"></div>
-                <span class="skill-icon-label">AWS</span>
-              </div>
+              <span class="skill-icon-label">Azure</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=aws" alt="AWS"></div>
+              <span class="skill-icon-label">AWS</span>
             </div>
           </div>
-          <div class="skill-category cat-data">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Data Processing & Visualization</h2>
+        </div>
+        <div class="skill-category cat-data">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Data Processing & Visualization</h2>
+          </div>
+          <div class="skill-icons-grid">
+    
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=sqlserver" alt="sql server">
+              </div>
+              <span class="skill-icon-label">sqlserver</span>
             </div>
-            <div class="skill-icons-grid">
-
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=sqlserver" alt="sql server">
-                </div>
-                <span class="skill-icon-label">sqlserver</span>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=excel" alt="Excel">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=excel" alt="Excel">
-                </div>
-                <span class="skill-icon-label">Excel</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=pandas" alt="Pandas">
-                </div><span class="skill-icon-label">Pandas</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=numpy" alt="NumPy">
-                </div><span class="skill-icon-label">NumPy</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=matplotlib" alt="Matplotlib">
-                </div><span class="skill-icon-label">Matplotlib</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=seaborn" alt="Seaborn">
-                </div><span class="skill-icon-label">Seaborn</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=plotly" alt="Plotly">
-                </div><span class="skill-icon-label">Plotly</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=pbi" alt="Power BI">
-                </div><span class="skill-icon-label">Power BI</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=tableau" alt="Tableau">
-                </div><span class="skill-icon-label">Tableau</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=streamlit" alt="Streamlit">
-                </div><span class="skill-icon-label">Streamlit</span>
-              </div>
+              <span class="skill-icon-label">Excel</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=pandas" alt="Pandas">
+              </div><span class="skill-icon-label">Pandas</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=numpy" alt="NumPy">
+              </div><span class="skill-icon-label">NumPy</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=matplotlib" alt="Matplotlib">
+              </div><span class="skill-icon-label">Matplotlib</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=seaborn" alt="Seaborn">
+              </div><span class="skill-icon-label">Seaborn</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=plotly" alt="Plotly">
+              </div><span class="skill-icon-label">Plotly</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=pbi" alt="Power BI">
+              </div><span class="skill-icon-label">Power BI</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=tableau" alt="Tableau">
+              </div><span class="skill-icon-label">Tableau</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=streamlit" alt="Streamlit">
+              </div><span class="skill-icon-label">Streamlit</span>
             </div>
           </div>
-          <div class="skill-category cat-deploy">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Deployment</h2>
+        </div>
+        <div class="skill-category cat-deploy">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Deployment</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=vercel" alt="Vercel">
+              </div><span class="skill-icon-label">Vercel</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=vercel" alt="Vercel">
-                </div><span class="skill-icon-label">Vercel</span>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=netlify" alt="Netlify">
+              </div><span class="skill-icon-label">Netlify</span>
+            </div>
+    
+          </div>
+        </div>
+        <div class="skill-category cat-vcs">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Version Control</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=git" alt="Git"></div><span class="skill-icon-label">Git</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=gitbash" alt="gitbash">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=netlify" alt="Netlify">
-                </div><span class="skill-icon-label">Netlify</span>
-              </div>
-
+              <span class="skill-icon-label">gitbash</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=github" alt="GitHub"></div><span
+                class="skill-icon-label">GitHub</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=githubdesktop" alt="githubdesktop"></div>
+              <span class="skill-icon-label">github desktop</span>
             </div>
           </div>
-          <div class="skill-category cat-vcs">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Version Control</h2>
+        </div>
+        <div class="skill-category cat-proto">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Prototyping</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=figma" alt="Figma"></div><span class="skill-icon-label">Figma</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=git" alt="Git"></div><span class="skill-icon-label">Git</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=gitbash" alt="gitbash">
-                </div>
-                <span class="skill-icon-label">gitbash</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=github" alt="GitHub"></div><span
-                  class="skill-icon-label">GitHub</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=githubdesktop" alt="githubdesktop"></div>
-                <span class="skill-icon-label">github desktop</span>
-              </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=framer" alt="Framer">
+              </div><span class="skill-icon-label">Framer</span>
             </div>
           </div>
-          <div class="skill-category cat-proto">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Prototyping</h2>
+        </div>
+        <div class="skill-category cat-devtools">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Developer Tools</h2>
+          </div>
+          <div class="skill-icons-grid">
+    
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=vscode" alt="vscode">
+              </div>
+              <span class="skill-icon-label">vscode</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=figma" alt="Figma"></div><span
-                  class="skill-icon-label">Figma</span>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=atom" alt="Atom">
+              </div><span class="skill-icon-label">atom</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=cursor" alt="Cursor">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=framer" alt="Framer">
-                </div><span class="skill-icon-label">Framer</span>
+              <span class="skill-icon-label">Cursor</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://skillicons.dev/icons?i=notion" alt="Notion"></div><span
+                class="skill-icon-label">Notion</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=chatgpt" alt="Chatgpt">
+              </div><span class="skill-icon-label">Chatgpt</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=deepseek" alt="DeepSeek">
+              </div><span class="skill-icon-label">DeepSeek</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=claude" alt="Claude">
+              </div><span class="skill-icon-label">Claude</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=gemini" alt="gemini">
               </div>
+              <span class="skill-icon-label">gemini</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=githubcopilot" alt="githubcopilot"></div>
+              <span class="skill-icon-label">github copilot</span>
+            </div>
+    
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=jupyter" alt="Jupyter">
+              </div>
+              <span class="skill-icon-label">Jupyter</span>
+            </div>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=markdown" alt="markdown">
+              </div>
+              <span class="skill-icon-label">markdown</span>
             </div>
           </div>
-          <div class="skill-category cat-devtools">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Developer Tools</h2>
+        </div>
+        <div class="skill-category cat-os">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Operating System</h2>
+          </div>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=windows" alt="windows">
+              </div>
+              <span class="skill-icon-label">windows</span>
             </div>
-            <div class="skill-icons-grid">
-
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=vscode" alt="vscode">
-                </div>
-                <span class="skill-icon-label">vscode</span>
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=linux" alt="linux">
               </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=atom" alt="Atom">
-                </div><span class="skill-icon-label">atom</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=cursor" alt="Cursor">
-                </div>
-                <span class="skill-icon-label">Cursor</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://skillicons.dev/icons?i=notion" alt="Notion"></div><span
-                  class="skill-icon-label">Notion</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=chatgpt" alt="Chatgpt">
-                </div><span class="skill-icon-label">Chatgpt</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=deepseek" alt="DeepSeek">
-                </div><span class="skill-icon-label">DeepSeek</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=claude" alt="Claude">
-                </div><span class="skill-icon-label">Claude</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=gemini" alt="gemini">
-                </div>
-                <span class="skill-icon-label">gemini</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=githubcopilot" alt="githubcopilot"></div>
-                <span class="skill-icon-label">github copilot</span>
-              </div>
-
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=jupyter" alt="Jupyter">
-                </div>
-                <span class="skill-icon-label">Jupyter</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=markdown" alt="markdown">
-                </div>
-                <span class="skill-icon-label">markdown</span>
-              </div>
+              <span class="skill-icon-label">linux</span>
             </div>
           </div>
-          <div class="skill-category cat-os">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Operating System</h2>
-            </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=windows" alt="windows">
-                </div>
-                <span class="skill-icon-label">windows</span>
-              </div>
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=linux" alt="linux">
-                </div>
-                <span class="skill-icon-label">linux</span>
-              </div>
-            </div>
+        </div>
+        <div class="skill-category cat-ve">
+          <div class="skill-category-head">
+            <span class="skill-category-dot"></span>
+            <h2>Video Editing</h2>
           </div>
-          <div class="skill-category cat-ve">
-            <div class="skill-category-head">
-              <span class="skill-category-dot"></span>
-              <h2>Video Editing</h2>
+          <div class="skill-icons-grid">
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=davinci" alt="Davinci">
+              </div><span class="skill-icon-label">Davinci Resolve</span>
             </div>
-            <div class="skill-icons-grid">
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=davinci" alt="Davinci">
-                </div><span class="skill-icon-label">Davinci Resolve</span>
+    
+            <div class="skill-icon-item">
+              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
+                  src="https://go-skill-icons.vercel.app/api/icons?i=premiere" alt="premiere">
               </div>
-
-              <div class="skill-icon-item">
-                <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                    src="https://go-skill-icons.vercel.app/api/icons?i=premiere" alt="premiere">
-                </div>
-                <span class="skill-icon-label">premiere</span>
-              </div>
+              <span class="skill-icon-label">premiere</span>
             </div>
           </div>
         </div>
       </div>
     </section>
-
 
     <!-- Certificates Section -->
     <section class="certificates my-5">
@@ -814,66 +834,77 @@
       <h1 class="pen-title">Or</h1>
     </div>
 
-    <!-- Hero Section -->
-    <section class="heroes container mb-5" aria-labelledby="heroes-title">
-      <h1 class="heroes__title" id="heroes-title">Choose Your <span class="highlight">Fighter</span></h1>
-
-      <div class="arena" data-active="left">
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-          <symbol id="heroes-i-str" viewBox="0 0 24 24">
-            <path d="M3 9h2v6H3zm16 0h2v6h-2zM6 7h2v10H6zm10 0h2v10h-2zM8 11h8v2H8z" />
-          </symbol>
-          <symbol id="heroes-i-abl" viewBox="0 0 24 24">
-            <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
-          </symbol>
-          <symbol id="heroes-i-def" viewBox="0 0 24 24">
-            <path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z" />
-          </symbol>
-          <symbol id="heroes-i-hp" viewBox="0 0 24 24">
-            <path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z" />
-          </symbol>
-        </svg>
-
-        <div class="stage">
-          <div class="hud hud-left" role="group" aria-label="Player 1">
-            <h2 class="name"><span class="tag">P1</span><span class="nm"></span></h2>
-            <ul class="stats"></ul>
-            <p class="bio"></p>
-          </div>
-          <div class="hud hud-right" role="group" aria-label="Player 2">
-            <h2 class="name"><span class="tag">P2</span><span class="nm"></span></h2>
-            <ul class="stats"></ul>
-            <p class="bio"></p>
-          </div>
-
-          <div class="fighter fighter-left">
-            <div class="ghost" aria-hidden="true"><img loading="lazy" alt="" width="300" height="400" decoding="async">
-            </div>
-            <model-viewer class="mv" alt="Player 1 fighter" interaction-prompt="none"
-              shadow-intensity="0"></model-viewer>
-          </div>
-          <div class="fighter fighter-right">
-            <div class="ghost" aria-hidden="true"><img loading="lazy" alt="" width="300" height="400" decoding="async">
-            </div>
-            <model-viewer class="mv" alt="Player 2 fighter" interaction-prompt="none"
-              shadow-intensity="0"></model-viewer>
-          </div>
-
-          <div class="vs" aria-hidden="true">VS</div>
-          <div class="ko" hidden aria-hidden="true"><b>K.O.</b><span></span></div>
-        </div>
-
-        <div class="dock">
-          <div class="versus-bar" role="group" aria-label="Fighters and fight">
-            <button type="button" class="pbtn p1" data-side="left" aria-pressed="true"><span>P1</span></button>
-            <button type="button" class="fight-btn"><span>Fight</span></button>
-            <button type="button" class="pbtn p2" data-side="right" aria-pressed="false"><span>P2</span></button>
-          </div>
-          <nav class="roster" aria-label="Fighters"></nav>
-        </div>
-
-        <p class="heroes__sr" role="status" aria-live="polite"></p>
+    <!-- Game Section -->
+    <section class="game container mb-5">
+      <header class="top">
+        <h1>Choose Your <span>Sq</span><em>uad</em></h1>
+        <p class="rule"></p>
+      </header>
+    
+      <div class="modes">
+        <button class="mode on" data-mode="single">Single Match</button>
+        <button class="mode" data-mode="dual">Dual Mode</button>
       </div>
+    
+      <div class="screen pick">
+        <div class="dock">
+          <div class="teams">
+            <div class="team a target" data-team="a">
+              <h2>P1 · Your team</h2>
+              <div class="slots"></div>
+              <div class="syn"></div>
+            </div>
+            <div class="mid">
+              <div class="vs">VS</div>
+              <button class="fight" disabled>Fight</button>
+              <p class="hint"></p>
+            </div>
+            <div class="team b" data-team="b">
+              <h2>P2 · Opponent</h2>
+              <div class="slots"></div>
+              <div class="syn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="roster"></div>
+        <details class="legend">
+          <summary>Team Dex</summary>
+          <ul></ul>
+          <p>Mix heroes to discover special teams. Each team you find is saved here. A team gives bonus power to all four
+            stats of its members, only the strongest bonus counts, and it needs 2 or more members on the same side.</p>
+        </details>
+      </div>
+    
+      <div class="screen battle" hidden>
+        <div class="bar">
+          <span class="info"></span>
+          <span class="speed">
+            <button data-speed="1" class="on">1×</button>
+            <button data-speed="2">2×</button>
+            <button data-speed="4">4×</button>
+            <button data-auto class="on" hidden>Auto</button>
+            <button data-skip>Skip</button>
+          </span>
+        </div>
+        <div class="intro" hidden></div>
+        <div class="arena">
+          <div class="side a"></div>
+          <div class="center">
+            <div class="vs">VS</div>
+            <p class="log"></p>
+          </div>
+          <div class="side b"></div>
+        </div>
+        <div class="synrow"><span class="sa"></span><span class="sb"></span></div>
+        <div class="result" hidden></div>
+      </div>
+    
+      <div class="mini" hidden>
+        <div class="grp a"></div>
+        <button class="go">Fight</button>
+        <div class="grp b"></div>
+      </div>
+      <div class="toast" hidden></div>
     </section>
 
     <!-- Remarkable Section -->
