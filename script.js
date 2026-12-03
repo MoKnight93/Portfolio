@@ -1,5 +1,61 @@
 "use strict";
 
+// Loading screen (shows first, once per browser session)
+(() => {
+  // Edit these: show once per session, your picture, min / max time in ms
+  const C = {
+    enabled: true,
+    image: "./Assets/Images/please_stand_by.jpg",     // your picture
+    minMs: 2600,                  // never show shorter than this
+    maxMs: 7000,                  // never wait longer than this
+    showOnce: true,               // true = only once per browser session (a new tab / window shows it again)
+  };
+
+  const el = document.getElementById("loader");   // the markup lives in index.html
+  if (!el) return;
+  const html = document.documentElement;
+  let seen = false;
+  try { seen = C.showOnce && sessionStorage.getItem("ld-seen"); } catch (e) {}
+  // loader off, already shown in this session, or phone (black notice): remove it
+  if (!C.enabled || seen || window.matchMedia("(max-width: 480px)").matches) { el.remove(); return; }
+  html.classList.add("ld-lock");
+  const image = el.querySelector(".ld-image");
+
+  // the picture itself
+  const picture = C.image;
+  let loaded = 0, finished = false;
+  const tick = () => { loaded++; };
+  const bg = new Image();
+  bg.onload = () => { image.style.backgroundImage = `url("${picture}")`; requestAnimationFrame(() => image.classList.add("ready")); tick(); };
+  bg.onerror = () => { image.classList.add("ready"); tick(); };   // picture missing: still run the effect on black
+  bg.src = picture;
+
+  // real loading: your list of images + the window load event
+  const start = performance.now();
+  const total = 2;                                 // the picture + the window load
+  if (document.readyState === "complete") tick();
+  else window.addEventListener("load", tick, { once: true });
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    try { if (C.showOnce) sessionStorage.setItem("ld-seen", "1"); } catch (e) {}
+    el.classList.add("done");
+    setTimeout(() => { html.classList.remove("ld-lock"); el.remove(); }, 900);
+  };
+
+  // wait until everything is loaded AND minMs has passed (or maxMs is reached)
+  const check = () => {
+    if (finished) return;
+    const t = performance.now() - start;
+    if ((loaded >= total && t >= C.minMs) || t >= C.maxMs) finish();
+    else setTimeout(check, 100);
+  };
+  check();
+
+  el.addEventListener("click", finish);
+})();
+
 // Phones (480px and below) get the black notice from index.html is shown and nothing here runs.
 (() => {
   const narrowScreen = window.matchMedia("(max-width: 480px)");
@@ -14,8 +70,28 @@
   // Shared helpers
   // ---------------------------------------------------------------------------
 
-  // Card colors shared by the Career and Projects sections.
-  const PALETTE = ["#495E57", "#7b527a", "#97775a", "#458393", "#704a52"];
+  // ALL card colors for the Career and Projects sections live here (backgrounds are in styles.css).
+  // Edit, add or remove colors in these lists and the cards pick them up automatically.
+  const INK = "#171717";
+  const PAPER_WHITE = "#fffdf8";
+
+  const PALETTE = [
+    "#ffd84d", // yellow
+    "#8cbcff", // blue
+    "#ff9fca", // pink
+    "#a9e76c", // green
+    "#b99cff", // purple
+    "#ff9d57", // orange
+  ];
+
+  const TECH_COLORS = [
+    "#ffd84d", // yellow
+    "#8cbcff", // blue
+    "#ff9fca", // pink
+    "#a9e76c", // green
+    "#b99cff", // purple
+    "#ff9d57", // orange
+  ];
 
   // Picks dark or light text depending on how bright the background is.
   const getTextColor = (hex) => {
@@ -23,7 +99,7 @@
     const r = parseInt(h.slice(0, 2), 16);
     const g = parseInt(h.slice(2, 4), 16);
     const b = parseInt(h.slice(4, 6), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#141414" : "#FFFDF8";
+    return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? INK : PAPER_WHITE;
   };
 
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
@@ -32,8 +108,6 @@
   const LIBS = {
     bootstrap:
       "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js",
-    swiperJs: "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js",
-    swiperCss: "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css",
     emailjs:
       "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js",
   };
@@ -64,23 +138,13 @@
       return script;
     });
 
-  const loadStyle = (href) =>
-    loadOnce(href, () => {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = href;
-      return link;
-    });
+  // Runs `fn` right after the current task (no waiting for idle time).
+  const idle = (fn) => setTimeout(fn, 0);
 
-  // Runs `fn` when the browser has nothing better to do.
-  const idle = (fn) =>
-    "requestIdleCallback" in window
-      ? requestIdleCallback(fn, { timeout: 2000 })
-      : setTimeout(fn, 200);
-
-  // Runs `run` once, the first time `el` gets within `margin` of the viewport.
+  // Runs `run` right away. Only the footer still waits until it gets within `margin` of the viewport.
   const whenNear = (el, run, margin = "350px") => {
-    if (!("IntersectionObserver" in window)) return run();
+    const isFooter = el && el.matches("footer.footer");
+    if (!isFooter || !("IntersectionObserver" in window)) return run();
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -167,40 +231,56 @@
     });
 
   // ---------------------------------------------------------------------------
-  // Deferred decoration: Lottie iframes and heavy CSS backgrounds
+  // Big background photos switch on right away
   // ---------------------------------------------------------------------------
   {
-    // Each decorative Lottie iframe is a whole extra page (its own JS + player).
-    // They are only started after the page has loaded, and only when near the screen.
-    const startLotties = () => {
-      document.querySelectorAll("iframe[data-lottie][data-src]").forEach((frame) => {
-        whenNear(
-          frame,
-          () =>
-            idle(() => {
-              frame.src = frame.dataset.src;
-              frame.removeAttribute("data-src");
-            }),
-          "300px",
-        );
-      });
-    };
-    if (document.readyState === "complete") idle(startLotties);
-    else window.addEventListener("load", () => idle(startLotties), { once: true });
-
-    // Big background photos are switched on by a class once their section is close.
     [".About .board", ".remarkable"].forEach((selector) => {
       const el = document.querySelector(selector);
-      if (el) whenNear(el, () => el.classList.add("bg-ready"), "500px");
+      if (el) el.classList.add("bg-ready");
     });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Page background (two lights: the top one follows the mouse, the bottom one stays)
+  // ---------------------------------------------------------------------------
+  {
+    const TOP = "#2a4a78";
+    const BOTTOM = "#143a4a";
+    const BASE = "#0b111c";
+
+    const bg = document.createElement("div");
+    bg.id = "pageBg";
+    document.body.prepend(bg);
+
+    let tx = 50, ty = 10, cx = 50, cy = 10, raf = 0;
+    const paint = () => {
+      bg.style.background =
+        `radial-gradient(900px 600px at ${cx}% ${cy}%, ${TOP} 0%, transparent 66%), ` +
+        `radial-gradient(1200px 700px at 50% 115%, ${BOTTOM} 0%, transparent 70%), ${BASE}`;
+    };
+    const loop = () => {
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      paint();
+      raf = Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05 ? requestAnimationFrame(loop) : 0;
+    };
+
+    paint();
+    if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      addEventListener("mousemove", (e) => {
+        tx = (e.clientX / innerWidth) * 100;
+        ty = (e.clientY / innerHeight) * 100;
+        if (!raf) raf = requestAnimationFrame(loop);
+      }, { passive: true });
+    }
   }
 
   // ---------------------------------------------------------------------------
   // Head Section
   // ---------------------------------------------------------------------------
   {
-    const texts = [
-      "Software Engineer",
+    // Words that change after "Software Engineer" (edit the list)
+    const ROLES = [
       "Mern Stack Developer",
       "Data Scientist",
       "Data Analyst",
@@ -215,24 +295,81 @@
       "Knowledge Seeker",
     ];
 
-    const typed = document.getElementById("typed-text");
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    // Icon row. Each icon: { title, href, icon, bg, size, white }
+    // icon = a Simple Icons name or a link; no bg = the picture shows as it is (no square)
+    const SOCIALS = [
+      { title: "My Github Page",     href: "https://github.com/MoKnight93",                  icon: "https://go-skill-icons.vercel.app/api/icons?i=github" },
+      { title: "My Linkedin Profile", href: "https://www.linkedin.com/in/mohamedsamir93",    icon: "https://skillicons.dev/icons?i=linkedin" },
+      { title: "My Certificates",    href: "https://www.linkedin.com/in/mohamedsamir93/details/certifications/", icon: "libreoffice", bg: "#0a66c2", size: 32 },
+      { title: "Mail Me",            href: "mailto:prog.mohamedsamir093@gmail.com",          icon: "https://skillicons.dev/icons?i=gmail" },
+      { title: "Contact Me",         href: "https://wa.me/+201272964500",                    icon: "whatsapp", bg: "#26d466", size: 35 },
+      { title: "Contact Me",         href: "https://t.me/mohamedsamir093",                   icon: "https://go-skill-icons.vercel.app/api/icons?i=telegram" },
+      { title: "CV",                 href: "./Assets/Pdf/Mohamed Samir CV.pdf",              icon: "googledocs", bg: "rgb(25, 62, 62)" },
+      { title: "Codeforces",         href: "https://codeforces.com/profile/AlbertFrankenstein", icon: "https://img.icons8.com/external-tal-revivo-color-tal-revivo/96/external-codeforces-programming-competitions-and-contests-programming-community-logo-color-tal-revivo.png", bg: "white", size: 34 },
+      { title: "LeetCode",           href: "https://leetcode.com/u/MoKnight93/",             icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/leetcode/leetcode-original.svg", bg: "#282828" },
+      { title: "Kaggle",             href: "https://www.kaggle.com/mohamedsamir093", icon: "kaggle", bg: "#20BEFF", size: 38 },
+    ];
 
-    (async () => {
-      for (let i = 0; ; i = (i + 1) % texts.length) {
-        for (const char of texts[i]) {
-          await sleep(200);
-          typed.textContent += char;
+    /* ===== moving swap: the word slides up softly, the "+" stays where it is ===== */
+    function startSwap(box) {
+      const every = +box.dataset.every || 3000;
+      let i = +box.dataset.offset || 0;
+      ROLES.forEach((t) => {
+        const s = document.createElement("span");
+        s.textContent = t;
+        box.appendChild(s);
+      });
+      const items = [...box.children];
+      const fit = () => { box.style.width = items[i % items.length].offsetWidth + "px"; };   // box is as wide as the current word
+      items[i % items.length].classList.add("on");
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      window.addEventListener("resize", fit);
+      return setInterval(() => {
+        if (document.hidden) return;
+        const old = items[i % items.length];
+        old.classList.remove("on");
+        old.classList.add("out");
+        setTimeout(() => old.classList.remove("out"), 900);
+        i = (i + 1) % items.length;
+        items[i].classList.add("on");
+        fit();
+      }, every);
+    }
+    startSwap(document.getElementById("roleB"));
+
+    /* ===== render the icon row (you never need to edit this part) ===== */
+    (() => {
+      const row = document.getElementById("socialIcons");
+      if (!row) return;
+      const isName = (icon) => !/[\/.]/.test(icon);
+      SOCIALS.forEach((s) => {
+        const a = document.createElement("a");
+        a.href = s.href;
+        a.target = "_blank";
+        a.title = s.title;
+        const img = document.createElement("img");
+        img.decoding = "async";
+        img.alt = s.title;
+        const named = isName(s.icon);
+        img.src = named ? "https://cdn.jsdelivr.net/npm/simple-icons@v10/icons/" + s.icon + ".svg" : s.icon;
+        if (s.bg) {
+          const tile = document.createElement("span");
+          tile.className = "social-tile";
+          tile.style.backgroundColor = s.bg;
+          const size = (s.size || 30) + "px";
+          img.style.width = img.style.height = size;
+          if (s.white !== undefined ? s.white : named) img.classList.add("white");
+          tile.appendChild(img);
+          a.appendChild(tile);
+        } else {
+          img.className = "logo-img";
+          a.appendChild(img);
         }
-        await sleep(1000);
-        while (typed.textContent) {
-          await sleep(50);
-          typed.textContent = typed.textContent.slice(0, -1);
-        }
-      }
+        row.appendChild(a);
+      });
     })();
 
-    // Scroll progress ring / back-to-top button
     const progressWrap = document.querySelector(".progress-wrap");
     const progressPath = progressWrap.querySelector("path");
     const pathLength = progressPath.getTotalLength();
@@ -245,7 +382,6 @@
       const height = document.documentElement.scrollHeight - window.innerHeight;
       progressPath.style.strokeDashoffset =
         pathLength - (scroll * pathLength) / height;
-      progressWrap.classList.toggle("active-progress", scroll > 50);
     };
     window.addEventListener(
       "scroll",
@@ -255,9 +391,6 @@
         requestAnimationFrame(updateProgress);
       },
       { passive: true },
-    );
-    progressWrap.addEventListener("click", () =>
-      window.scrollTo({ top: 0, behavior: "smooth" }),
     );
     requestAnimationFrame(updateProgress);
   }
@@ -918,124 +1051,207 @@
   // Easter Egg Section
   // ---------------------------------------------------------------------------
   {
+    // Each collectible: its picture (src), the section it hides in, where on that section
+    // (use any of top / bottom / left / right, in % or px, e.g. right: "5%", bottom: "20px"),
+    // and the name (title) + place (where) shown in the achievement card.
     const collectibles = [
       {
         src: "./Assets/Images/Collectibles/93.png",
+        title: "Number 93",
+        where: "Header",
         sectionClass: ".header",
-        left: "90%",
-        top: "0%",
+        left: "calc(50% + 0.4 * min(1140px, 100vw - 24px))", // same spot as before (90% of the old container)
+        top: "48px",
       },
       {
         src: "./Assets/Images/Collectibles/helmet.png",
+        title: "Helmet",
+        where: "Memory game",
         sectionClass: ".memory",
         left: "18%",
         top: "50%",
       },
       {
         src: "./Assets/Images/Collectibles/soap.png",
+        title: "Soap",
+        where: "About",
         sectionClass: ".About",
         left: "90%",
         top: "100%",
       },
       {
         src: "./Assets/Images/Collectibles/batmanstand.png",
-        sectionClass: ".career",
+        title: "Batman Stand",
+        where: "Card Battle game",
+        sectionClass: ".game",
         left: "0%",
         top: "90%",
       },
       {
         src: "./Assets/Images/Collectibles/pirate.png",
+        title: "Pirate",
+        where: "Treasure",
         sectionClass: ".treasure",
         left: "83%",
         top: "60%",
       },
       {
         src: "./Assets/Images/Collectibles/cr7.png",
+        title: "CR7",
+        where: "Projects",
         sectionClass: ".projects",
         left: "50%",
         top: "15%",
       },
       {
         src: "./Assets/Images/Collectibles/bat.png",
+        title: "Bat",
+        where: "TV",
         sectionClass: ".tv-screen",
         left: "95%",
         top: "90%",
       },
       {
         src: "./Assets/Images/Collectibles/spidercamera.png",
+        title: "Spider Camera",
+        where: "Skills",
         sectionClass: ".skills",
         left: "-8%",
         top: "50%",
       },
       {
         src: "./Assets/Images/Collectibles/Dap.png",
+        title: "Dap",
+        where: "Comics",
         sectionClass: ".comics",
         left: "58%",
         top: "30%",
       },
       {
-        src: "./Assets/Images/Collectibles/franky.png",
-        sectionClass: ".remarkable",
-        left: "95%",
-        top: "42%",
-      },
-      {
-        src: "./Assets/Images/Collectibles/mospider.png",
-        sectionClass: ".billboard",
-        left: "18%",
-        top: "42%",
-      },
-      {
         src: "./Assets/Images/Collectibles/Ronaldo.png",
+        title: "Ronaldo",
+        where: "Under Construction",
         sectionClass: ".construction",
-        left: "81%",
-        top: "80%",
-      },
-      {
-        src: "./Assets/Images/Collectibles/spidercap.png",
-        sectionClass: ".footer",
-        left: "1%",
-        top: "15%",
+        left: "46%",
+        top: "75%",
       },
     ];
 
-    const total = collectibles.length;
+    const total = collectibles.filter((c) => document.querySelector(c.sectionClass)).length;
     let found = 0;
 
-    const toast = document.getElementById("eastereggToast");
-    const toastCount = document.getElementById("eastereggToastCount");
     const completionBadge = document.getElementById("eastereggCompletionBadge");
-    let toastTimer;
 
-    const showToast = () => {
-      toastCount.textContent = `${found} / ${total}`;
-      toast.classList.add("easteregg-show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(
-        () => toast.classList.remove("easteregg-show"),
-        2000,
-      );
+    const TOAST_SECONDS = 5; // how long each card stays
+    const MAX_TOASTS = 4; // more than this at once: the oldest leaves early
+    const toasts = document.getElementById("eastereggToasts");
+
+    const hideToast = (card) => {
+      if (card.dataset.leaving) return;
+      card.dataset.leaving = "1";
+      card.classList.remove("easteregg-in");
+      setTimeout(() => card.remove(), 600);
+    };
+
+    const showToast = (item) => {
+      const card = document.createElement("div");
+      card.className = "easteregg-achievement";
+      card.style.setProperty("--toast-seconds", `${TOAST_SECONDS}s`);
+
+      const head = document.createElement("div");
+      head.className = "easteregg-achievement-head";
+      const label = document.createElement("span");
+      label.className = "easteregg-achievement-label";
+      label.textContent = "Achievement unlocked!";
+      const count = document.createElement("span");
+      count.className = "easteregg-achievement-count";
+      count.textContent = `${found} / ${total}`;
+      head.append(label, count);
+
+      const body = document.createElement("div");
+      body.className = "easteregg-achievement-body";
+      const icon = document.createElement("div");
+      icon.className = "easteregg-achievement-icon";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = item.src;
+      icon.append(img);
+      const text = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = item.title || "Hidden collectible";
+      const desc = document.createElement("span");
+      desc.textContent = item.where ? `Found in the ${item.where} section` : "You found a hidden collectible";
+      text.append(title, desc);
+      body.append(icon, text);
+
+      const bar = document.createElement("div");
+      bar.className = "easteregg-achievement-bar";
+
+      card.append(head, body, bar);
+      toasts.append(card);
+
+      const live = [...toasts.children].filter((c) => !c.dataset.leaving);
+      if (live.length > MAX_TOASTS) hideToast(live[0]);
+
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("easteregg-in")));
+      setTimeout(() => hideToast(card), TOAST_SECONDS * 1000);
+    };
+
+    const CONFETTI_COLORS = ["#7cf7ff", "#4b73ff", "#ffd84d", "#ff9fca", "#a9e76c", "#b99cff", "#ff9d57", "#ffffff"];
+
+    const launchConfetti = () => {
+      const layer = document.createElement("div");
+      layer.className = "easteregg-confetti";
+      layer.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 140; i++) {
+        const piece = document.createElement("i");
+        const w = 7 + Math.random() * 7;
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.width = w + "px";
+        piece.style.height = w * (0.9 + Math.random() * 1.1) + "px";
+        piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+        piece.style.borderRadius = Math.random() < 0.3 ? "50%" : "2px";
+        piece.style.setProperty("--drift", (Math.random() * 160 - 80).toFixed(0) + "px");
+        piece.style.setProperty("--spin", (360 + Math.random() * 720).toFixed(0) + "deg");
+        piece.style.animationDuration = 2.6 + Math.random() * 2.2 + "s";
+        piece.style.animationDelay = Math.random() * 1.4 + "s";
+        layer.append(piece);
+      }
+      document.body.append(layer);
+      setTimeout(() => layer.remove(), 6500);
+    };
+
+    const celebrate = () => {
+      completionBadge.classList.add("easteregg-show");
+      launchConfetti();
     };
 
     const place = async (item, section) => {
       const el = document.createElement("div");
       el.className = "easteregg-collectible";
-      el.style.left = item.left;
-      el.style.top = item.top;
+      if (item.left !== undefined) el.style.left = `min(${item.left}, calc(100% - 100px))`;
+      if (item.right !== undefined) el.style.right = item.right;
+      if (item.top !== undefined) el.style.top = item.top;
+      if (item.bottom !== undefined) el.style.bottom = item.bottom;
 
       const img = document.createElement("img");
-      img.alt = "Hidden collectible";
+      img.alt = "";
       img.decoding = "async";
-      img.src = await addContourBorder(item.src, 300, 300 * 0.028, 4);
+      try {
+        img.src = await addContourBorder(item.src, 300, 300 * 0.028, 4);
+      } catch (err) {
+        img.src = item.src; // outline failed: show the plain picture instead of nothing
+      }
       el.appendChild(img);
 
-      el.addEventListener("click", () => {
+      const collect = () => {
         if (el.classList.contains("easteregg-collected")) return;
         el.classList.add("easteregg-collected");
         found++;
-        showToast();
-        if (found === total) completionBadge.classList.add("easteregg-show");
-      });
+        showToast(item);
+        if (found === total) celebrate();
+      };
+      el.addEventListener("click", collect);
 
       section.style.position = section.style.position || "relative";
       section.appendChild(el);
@@ -1116,7 +1332,7 @@
         element.setAttribute("tabindex", "0");
         element.innerHTML = `
         <div class="card-back"></div>
-        <div class="card-front"><img src="${photo.url}" alt="Photo ${photo.name}" loading="lazy"></div>
+        <div class="card-front"><img src="${photo.url}" alt="Photo ${photo.name}"></div>
       `;
 
         const card = {
@@ -1149,12 +1365,12 @@
         src: "./Assets/Images/About-Me/gettoknowme.png",
         label: "About Me",
         addBorder: true,
-        width: 250,
+        width: 225,
         msg: "Knock, knock! Who's there?",
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/Mohamed Samir.png",
+        src: "./Assets/Images/About-Me/MohamedSamir.png",
         label: "My Name is",
         addBorder: true,
         width: 200,
@@ -1162,19 +1378,27 @@
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/Moknight93.png",
+        src: "./Assets/Images/About-Me/Albert.png",
         label: "My Name is",
         addBorder: true,
         width: 200,
-        msg: "MoKnight93",
+        msg: "Albert",
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/Albert Frankenstein.png",
+        src: "./Assets/Images/About-Me/Frankenstein.png",
         label: "My Name is",
         addBorder: true,
         width: 200,
-        msg: "Albert Frankenstein",
+        msg: "Frankenstein",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/Moknight93.png",
+        label: "My Name is",
+        addBorder: true,
+        width: 210,
+        msg: "MoKnight93",
       },
       {
         type: "sticker",
@@ -1187,7 +1411,7 @@
         type: "pic",
         src: "./Assets/Images/About-Me/pyramids.jpg",
         label: "Nationality",
-        width: 250,
+        width: 225,
         msg: "Proud to be Egyptian",
       },
       {
@@ -1211,8 +1435,8 @@
         src: "./Assets/Images/About-Me/Faculty.png",
         label: "Faculty of Computers and Information",
         addBorder: true,
-        width: 200,
-        msg: "Bachelor of Science in Computer Science | Grade: Very Good | Graduation Project: Excellent",
+        width: 180,
+        msg: "Bachelor of Science in Computer Science, Grade: Very Good, Graduation Project: Excellent",
       },
       {
         type: "sticker",
@@ -1262,169 +1486,34 @@
         width: 150,
         msg: "B2 (Upper-Intermediate)",
       },
-
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/fightclub.jpg",
-        label: "Fight Club",
-        width: 250,
-        msg: "I know this because Tyler knows this",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/deathnote.jpg",
-        label: "Death Note",
-        width: 250,
-        msg: "WHAT DO YOU THINK OF THAT, L? THIS IS MY PERFECT VICTORY! THAT'S RIGHT, I WIN!",
-      },
       {
         type: "sticker",
         src: "./Assets/Images/About-Me/socialskills.jpg",
         label: "Social Skills !!!",
         addBorder: true,
-        width: 250,
+        width: 225,
         msg: "Yes, because I'm an introvert",
       },
       {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/licence.jpg",
-        label: "BIKINI BOTTOM DRIVER LICENSE",
-        addBorder: true,
-        width: 250,
-        msg: "SPONGEBOB SQUAREPANTS, 124 CONCH ST. BIKINI BOTTOM, SEX: M HAIR: YELLOW EYES: BLUE",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/bananaa.png",
-        label: "Art Sold for $6.2 Million — Guess What?",
-        addBorder: true,
-        width: 200,
-        msg: "BANANAAAAAAAA",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/ferrari.png",
-        label: "Scuderia Ferrari",
-        addBorder: true,
-        width: 200,
-        msg: "F1 royalty with 31 World Titles (16 Constructors', 15 Drivers') and 251 Grand Prix wins—powered by legends like Ascari, Fangio, Lauda, Prost, Schumacher, Alonso, Vettel, and Hamilton.",
-      },
-      {
         type: "pic",
-        src: "./Assets/Images/About-Me/fifapro.jpg",
-        label: "FIFPro World11",
-        width: 250,
-        msg: "Gianluigi Buffon (GK) Dani Alves (RB), Sergio Ramos (CB), Leonardo Bonucci (CB), Marcelo (LB) Toni Kroos (CM), Luka Modrić (CM), Andrés Iniesta (CM) Lionel Messi (RW), Cristiano Ronaldo (ST), Neymar Jr. (LW)",
+        src: "./Assets/Images/About-Me/fightclub.jpg",
+        label: "Fight Club",
+        width: 225,
+        msg: "I know this because Tyler knows this",
       },
       {
         type: "sticker",
         src: "./Assets/Images/About-Me/palestine.png",
+        label: "🍉",
         width: 150,
         msg: "Free Palestine",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/alibi.png",
-        label: "Tom Clancy's Rainbow Six® Siege",
-        addBorder: true,
-        width: 150,
-        msg: "+200 hours Total time played - Best Online Tactical Game - Fvck (Valorant, Fuze)",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/Spaghetti.jpg",
-        label: "Spaghetti",
-        width: 250,
-        msg: "I know what you're thinking, NO",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/CR7.png",
-        label: "CR7",
-        addBorder: true,
-        width: 200,
-        msg: "AND RONALDOOOOOOOOOO! WHAT A GOAL FROM CRISTIANO RONALDO!",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/Ali.jpg",
-        label: "What's my name? Say my name!",
-        width: 250,
-        msg: "Cassius Clay is a slave name. I didn't choose it and I don't want it. I am Muhammad Ali, a free name.",
       },
       {
         type: "pic",
         src: "./Assets/Images/About-Me/Koshary.jpg",
         label: "Egyptian Koshary",
-        width: 250,
+        width: 225,
         msg: "Another reason to live another day, Another reason to be proud I'm Egyptian, Another reason to be a human being, Another reason to be a happy man.",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/Ronaldo.png",
-        label: "Young Ronney",
-        addBorder: true,
-        width: 250,
-        msg: "Madeira, Manchester, Madrid, Turin, and Manchester again!, CR7 reunited!",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/Kyiv.jpg",
-        label: "The Last Day of Summer",
-        width: 250,
-        msg: "???",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/Chef.jpg",
-        label: "Anyone can cook!",
-        width: 250,
-        msg: "If you focus on what you left behind, you will never be able to see what lies ahead.",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/44.jpg",
-        label: "Sir Lewis Hamilton",
-        width: 150,
-        msg: "Being a 7-time World Champion <<< Driving for Ferrari",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/sf.png",
-        label: "SF-93",
-        addBorder: true,
-        width: 200,
-        msg: "THIS IS LIKE A MUSHROOM IN MARIO KART, I HAVE THE SEAT FULL OF WATER! LIKE, FULL OF WATER!",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/niki.png",
-        label: "Niki Lauda",
-        width: 200,
-        msg: "2nd Time World Champion, 2nd Most Important Man in Ferrari After Enzo, 2nd Legendary Driver After Michael Schumacher",
-      },
-      {
-        type: "pic",
-        src: "./Assets/Images/About-Me/madrid.jpg",
-        label: "Once upon a time in Madrid...",
-        width: 250,
-        msg: "I'm in love with a fairytale Even though it hurts 'Cause I don't care if I lose my mind I'm already cursed",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/pitstop.png",
-        label: "Guido",
-        addBorder: true,
-        width: 200,
-        msg: "Pit Stop ???",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/batman.png",
-        label: "Batman",
-        addBorder: true,
-        width: 150,
-        msg: "He's a silent guardian. A watchful protector. A Dark Knight.",
       },
       {
         type: "sticker",
@@ -1436,18 +1525,85 @@
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/Bechamel.png",
-        label: "Béchamel Ingredients",
+        src: "./Assets/Images/About-Me/ferrari.png",
+        label: "Scuderia Ferrari",
         addBorder: true,
         width: 200,
-        msg: "Layer of Pasta ➔ Layer of Meat ➔ Layer of Béchamel === Layer of Input Data ➔ Layer of Hidden Nodes ➔ Layer of Output",
+        msg: "Next year is our year",
       },
       {
         type: "pic",
-        src: "./Assets/Images/About-Me/15.jpg",
-        label: "SOMOSLOS REYES DE EUROPA",
-        width: 250,
-        msg: "Historia que tú hiciste Historia por hacer Porque nadie resiste Tus ganas de vencer",
+        src: "./Assets/Images/About-Me/Ali.jpg",
+        label: "What's my name? Say my name!",
+        width: 225,
+        msg: "Cassius Clay is a slave name. I didn't choose it and I don't want it. I am Muhammad Ali, a free name.",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/Bechamel.png",
+        label: "ANN Béchamel Ingredients",
+        addBorder: true,
+        width: 200,
+        msg: "Layer of Pasta (Input), Layer of Meat (Hidden), Layer of Béchamel (Output)",
+      },
+      {
+        type: "pic",
+        src: "./Assets/Images/About-Me/deathnote.jpg",
+        label: "Death Note",
+        width: 225,
+        msg: "WHAT DO YOU THINK OF THAT, L? THIS IS MY PERFECT VICTORY! THAT'S RIGHT, I WIN!",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/alibi.png",
+        label: "Tom Clancy's Rainbow Six® Siege",
+        addBorder: true,
+        width: 160,
+        msg: "+200 hours Total time played, Best Online Tactical Game, Fvck (Valorant, Fuze)",
+      },
+      {
+        type: "pic",
+        src: "./Assets/Images/About-Me/madrid.jpg",
+        label: "Once upon a time in Madrid...",
+        width: 225,
+        msg: "¡Así, así, así gana el Madrid!",
+      },
+      {
+        type: "pic",
+        src: "./Assets/Images/About-Me/Chef.jpg",
+        label: "Anyone can cook!",
+        width: 225,
+        msg: "If you focus on what you left behind, you will never be able to see what lies ahead.",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/CR7.png",
+        label: "CR7",
+        addBorder: true,
+        width: 200,
+        msg: "AND RONALDOOOOOOOOOO! WHAT A GOAL FROM CRISTIANO RONALDO!",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/44.jpg",
+        label: "Sir Lewis Hamilton",
+        width: 150,
+        msg: "Being a 7-time World Champion <<< Driving for Ferrari",
+      },
+      {
+        type: "sticker",
+        src: "./Assets/Images/About-Me/batman.png",
+        label: "Batman",
+        addBorder: true,
+        width: 150,
+        msg: "He's a silent guardian. A watchful protector. A Dark Knight.",
+      },
+      {
+        type: "pic",
+        src: "./Assets/Images/About-Me/fifapro.jpg",
+        label: "FIFPro World11",
+        width: 225,
+        msg: "Gianluigi Buffon (GK) Dani Alves (RB) Sergio Ramos (CB) Leonardo Bonucci (CB) Marcelo (LB) Toni Kroos (CM) Luka Modrić (CM) Andrés Iniesta (CM) Lionel Messi (RW) Cristiano Ronaldo (ST) Neymar Jr. (LW)",
       },
     ];
 
@@ -1538,7 +1694,6 @@
           const img = document.createElement("img");
           img.alt = it.label;
           img.decoding = "async";
-          img.loading = "lazy";
           img.src = it.src;
           el.appendChild(img);
           if (it.addBorder) {
@@ -1720,78 +1875,6 @@
       });
 
       renderRoleList("experience");
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // Treasure Section
-  // ---------------------------------------------------------------------------
-  {
-    whenNear(document.querySelector(".treasure"), async () => {
-      document
-        .querySelector(".treasure .coin")
-        .addEventListener("click", () => {
-          const userInput = prompt("Enter The Treasure Number:");
-
-          if (userInput === null || userInput.trim() === "") {
-            alert("Ye slack-jawed sea rat! Spit it out or walk the plank!");
-          } else if (userInput === "93") {
-            document.querySelector(".treasure .coin").style.filter = "none";
-
-            const tc5 = document.querySelector(".treasure .tc5");
-            tc5.style.filter = "none";
-            tc5.style.opacity = "1";
-            tc5.src = "./Assets/Images/treasure-chest.png";
-
-            alert(
-              "By the rottin' guts of Blackbeard, we hit the motherload! Gold, rum, and wenches for all! Now, drink till ye drop!",
-            );
-          } else {
-            alert(
-              "By the devil's balls! All that work for this rotten, empty heap?! Worse than a dead man's stench!",
-            );
-          }
-        });
-
-      try {
-        await loadScript(LIBS.bootstrap);
-      } catch {
-        return;
-      }
-
-      document
-        .querySelectorAll('.treasure [data-bs-toggle="popover"]')
-        .forEach((el) => {
-          const popover = new bootstrap.Popover(el, {
-            trigger: "manual",
-            container: "body",
-            html: true,
-          });
-          let hideTimeout;
-
-          const show = () => {
-            clearTimeout(hideTimeout);
-            popover.show();
-          };
-          const scheduleHide = () => {
-            hideTimeout = setTimeout(() => popover.hide(), 200);
-          };
-
-          el.addEventListener("mouseenter", show);
-          el.addEventListener("focus", show);
-          el.addEventListener("mouseleave", scheduleHide);
-          el.addEventListener("blur", scheduleHide);
-
-          // keep it open while the mouse is inside the popover itself
-          el.addEventListener("shown.bs.popover", () => {
-            const tip = document.getElementById(
-              el.getAttribute("aria-describedby"),
-            );
-            if (!tip) return;
-            tip.addEventListener("mouseenter", () => clearTimeout(hideTimeout));
-            tip.addEventListener("mouseleave", scheduleHide);
-          });
-        });
     });
   }
 
@@ -2018,24 +2101,14 @@
           problem:
             "A plain resume and a static project list don't show personality, interactivity, or the craft that goes into the small details.",
           solution:
-            "A fully custom, animated portfolio with a typewriter hero, a scroll progress bar, an interactive certificate carousel, and playful Easter-egg animations throughout.",
+            "A fully custom, animated portfolio with a typewriter hero, a scroll progress bar, and playful Easter-egg animations throughout.",
           whatIDid:
-            "Designed and built the entire site from scratch in vanilla HTML/CSS/JavaScript with Bootstrap — including the custom animations, the certificate viewer with hover popovers, and this interactive projects section itself.",
+            "Designed and built the entire site from scratch in vanilla HTML/CSS/JavaScript with Bootstrap — including the custom animations and this interactive projects section itself.",
           dates: "2025 — Present",
           live: "https://moknight93.github.io/Portfolio/",
           source: null,
           tech: ["HTML", "CSS", "JavaScript", "Bootstrap"],
         },
-      ];
-
-      const TECH_COLORS = [
-        "#F4C544",
-        "#F0955A",
-        "#A9CC7A",
-        "#B3A6EE",
-        "#F0A8C0",
-        "#8ECAE6",
-        "#9FE2BF",
       ];
 
       const cardsCol = document.getElementById("cardsCol");
@@ -2132,7 +2205,7 @@
         ${p.tech
           .map((label, i) => {
             const color = TECH_COLORS[i % TECH_COLORS.length];
-            return `<span class="tech-chip" style="border-color:${color};color:${color}">${label}</span>`;
+            return `<span class="tech-chip" style="background:${color}">${label}</span>`;
           })
           .join("")}
       </div>
@@ -2174,216 +2247,404 @@
   }
 
   // ---------------------------------------------------------------------------
-  // TV Section
+  // Treasure Section
   // ---------------------------------------------------------------------------
   {
-    whenNear(document.querySelector("#tvScreen"), async () => {
-      const tvChannels = [
-        "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bzRub29nbTV2c3pyNGg0Z2ZiZHR4Z214bms3NWpjeTIxeHhpMTZuOSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/kHaUMWyVd1hiU/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjg5MHlnNHRpNzl2Mng4bDJjejZvbDhvdnFuNXowbXM2Y20xeWx2byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/zwPRprvrP4Lm0/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MnNpNmI4NWIxNmo2d3EwMDQ3ODl0NzRldGxmZHRsNWNndjRmc2phNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Y1L0dHsQrUpkv8Org7/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjgzMnJ4dWluN3dhMnQ4NXlmcjRuaXRwY29zNGFqZmRvNWZzcTV6ciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/nDSlfqf0gn5g4/giphy.gif",
-        "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDJxdnFzZTdmdWo0Njk4YmxuZ3QybWkxaDJ3NXlscXB2dWlqcm1lYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MOWPkhRAUbR7i/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnhxc2VvaDdiZGgxOGIwczkydzU0aTFzcDB6OWJpM2E5aDZzZncxZiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/aF8IHR5OtfvQk/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDdoN3c3Y3B6M2plOTZ3MWg1M3luZGtiZzRwaDZ5cGl5b3dxaGZvaCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/rMt21mWOyuxcoLwgwU/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcnVsN3VjNGFsd3U4dTQ3Y3F2a3JncTUwMTF5eGFoeGh0b2R6ZWJuZiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/DRsN032KfVl19CCnqK/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3Z2x5Y3pydmFoNmdyMW55MXlqanVmdWZuem8yODVrcHl2aXAwY2w5NyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/dJo9h2zrdANo1GO3pd/giphy.gif",
-        "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExanNvNHNjbjE0bG05YWVpY213aXI2djFkODh0end1aWhmZnJ1NWV1MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/avLffXT6HClxIEidov/giphy.gif",
-        "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3g3aDkwNmJ1YWJ0aDhkdmJxOXFjMnU4MTZjNHZyb2FnaWlycHJtZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oMLJaPmbUnoC4/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDYzbzlpb2lzem1ieTZoYTR3bTBpaHRobXhqZ3F1Nmh0czBnN3AxbSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aDatXkGQsfgXK/giphy.gif",
-        "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExem9zNHNzZjBrdXc5ODJseWk1cXl0aGVsMTVoNGo5aW93cWJzNjdsbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1yld7nW3oQ2IyRubUm/giphy.gif",
-        "https://64.media.tumblr.com/31491223671803eaf1459c95805c2225/tumblr_puc2j2wa1N1tgo74ho1_1280.gif",
-        "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbXZqcnB3YXpidXE4OGs2YzR1czcwa3VpeHRxNDFocHZ5b29jZ3ZweCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/iiJ870TcI3PZKxatzS/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNjB0cG1zeTEyYWhpaXZhaWtwejE1anB1cnc4aXptNHVwMWw0MXc1ayZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/22kxQ12cxyEww/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWZlN2owZDl3NmhjMXp0OGNobjR4eTBrOTlzNXhjbHh0b3I3ZzdqbCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/pVGsAWjzvXcZW4ZBTE/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2pnanBnOXFxNHA5ZzBoODZreGZwemo4eWc1and4bTU1djdmdDkxMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ckr4W2ppxPBeIF8dx4/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OTdiZms0MnNpdDZiZnN0bmU4bGM1b2Zvazhub3JwbWdrbGxrd3A3NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/afPx1UGhOs4d0dvzkI/giphy.gif",
-        "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTVvZzg0cTJtd2s4cG9lcDJlZnU0ZXQ1NnhzM3d4ZHlhZG5tYmxyZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/F1ySpBJXLjIU6OfFqE/giphy.gif",
-      ];
+    whenNear(document.querySelector(".treasure"), async () => {
+      document
+        .querySelector(".treasure .coin")
+        .addEventListener("click", () => {
+          const userInput = prompt("Enter The Treasure Number:");
 
-      const tv = document.getElementById("tvScreen");
-      const clock = document.getElementById("clock");
-      const date = document.getElementById("date");
-      const indicator = document.getElementById("channelIndicator");
-      const fadeables = [
-        "calendar",
-        "playButton",
-        "channelControls",
-        "channelIndicator",
-      ].map((id) => document.getElementById(id));
+          if (userInput === null || userInput.trim() === "") {
+            alert("Ye slack-jawed sea rat! Spit it out or walk the plank!");
+          } else if (userInput === "93") {
+            document.querySelector(".treasure .coin").style.filter = "none";
 
-      const updateClock = () => {
-        const now = new Date();
-        const hours = now.getHours();
-        const minutes = String(now.getMinutes()).padStart(2, "0");
-        clock.textContent = `${hours % 12 || 12}:${minutes} ${hours >= 12 ? "PM" : "AM"}`;
-        date.textContent = now.toLocaleDateString("en-US", {
-          weekday: "short",
-          year: "numeric",
-          month: "short",
-          day: "numeric",
+            const tc5 = document.querySelector(".treasure .tc5");
+            tc5.style.filter = "none";
+            tc5.style.opacity = "1";
+            tc5.src = "./Assets/Images/treasure-chest.png";
+
+            alert(
+              "By the rottin' guts of Blackbeard, we hit the motherload! Gold, rum, and wenches for all! Now, drink till ye drop!",
+            );
+          } else {
+            alert(
+              "By the devil's balls! All that work for this rotten, empty heap?! Worse than a dead man's stench!",
+            );
+          }
         });
-      };
-      updateClock();
-      setInterval(updateClock, 1000);
 
-      // The overlay (clock, buttons, channel) fades out a second after the TV turns on.
-      let hideTimeout;
-      const isOn = () => tv.classList.contains("background");
-      const showElements = () =>
-        fadeables.forEach((el) => el.classList.remove("hidden"));
-      const startHideTimer = () => {
-        clearTimeout(hideTimeout);
-        hideTimeout = setTimeout(
-          () => fadeables.forEach((el) => el.classList.add("hidden")),
-          1000,
-        );
-      };
+      try {
+        await loadScript(LIBS.bootstrap);
+      } catch {
+        return;
+      }
 
-      let currentChannel = 0;
-      const setChannel = (index) => {
-        tv.style.backgroundImage = `url('${tvChannels[index]}')`;
-        indicator.textContent = "CH " + String(index + 1).padStart(2, "0");
-        indicator.classList.toggle("active", isOn());
-      };
+      document
+        .querySelectorAll('.treasure [data-bs-toggle="popover"]')
+        .forEach((el) => {
+          const popover = new bootstrap.Popover(el, {
+            trigger: "manual",
+            container: "body",
+            html: true,
+          });
+          let hideTimeout;
 
-      document.getElementById("tvPower").addEventListener("click", () => {
-        tv.classList.toggle("background");
-        if (isOn()) {
-          setChannel(currentChannel);
-          startHideTimer();
-        } else {
-          tv.style.backgroundImage = "";
-          indicator.classList.remove("active");
-          showElements();
-        }
-      });
+          const show = () => {
+            clearTimeout(hideTimeout);
+            popover.show();
+          };
+          const scheduleHide = () => {
+            hideTimeout = setTimeout(() => popover.hide(), 200);
+          };
 
-      tv.querySelectorAll(".channel-btn").forEach((button) => {
-        button.addEventListener("click", () => {
-          if (!isOn()) return;
-          currentChannel =
-            (currentChannel + Number(button.dataset.dir) + tvChannels.length) %
-            tvChannels.length;
-          setChannel(currentChannel);
-          showElements();
-          startHideTimer();
+          el.addEventListener("mouseenter", show);
+          el.addEventListener("focus", show);
+          el.addEventListener("mouseleave", scheduleHide);
+          el.addEventListener("blur", scheduleHide);
+
+          // keep it open while the mouse is inside the popover itself
+          el.addEventListener("shown.bs.popover", () => {
+            const tip = document.getElementById(
+              el.getAttribute("aria-describedby"),
+            );
+            if (!tip) return;
+            tip.addEventListener("mouseenter", () => clearTimeout(hideTimeout));
+            tip.addEventListener("mouseleave", scheduleHide);
+          });
         });
-      });
-
-      tv.addEventListener("mouseenter", () => {
-        showElements();
-        clearTimeout(hideTimeout);
-      });
-      tv.addEventListener("mouseleave", () => {
-        if (isOn()) startHideTimer();
-      });
-      // also reveal the overlay on tap (touch screens)
-      tv.addEventListener("click", () => {
-        showElements();
-        if (isOn()) startHideTimer();
-      });
     });
   }
 
   // ---------------------------------------------------------------------------
-  // Certificates Section
+  // TV Section
   // ---------------------------------------------------------------------------
   {
-    const CERT_COUNT = 25; // add a certificate: bump this number, add Certificate N.pdf + Certificate N.jpg
-    const CERT_DIR = "./Assets/Images/Certificates/";
-    const PDF_DIR = "./Assets/Pdf/Certificates/"; // Certificate 1.pdf ... Certificate 25.pdf
-    const CERT_EXTS = ["jpg", "jpeg", "png", "webp"]; // tried in this order
+    // One link per channel, in order (CH 01, CH 02, ...)
+    const tvChannels = [
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjFyd2V4amJweXY0c29ucHAwODZnNGt1djA0ZzVwcW9tZjFoMG9saiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/i0ASVq073kzeS1Tq7l/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/5Yd9N2Ehr639SH0jBY/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGJxNDJwbG1xaXR0NmdobmE1ZGZoamNkdGNlZmUyMWp5d2tvNXBxdSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/XKKa6o1IuDrHxT2QqQ/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnJndnlyNmN0ZnhhajN6Z2FtbHY0bm96bGl3ZWtwY3J3ZGhreHU3aSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/fc8dBsYjhsezq8DFva/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXByb3V0M2Y0NmN2YnJmMXV2M3ZmazNiazBlcHp5bndwemY5N2cxNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/3o7buiXTKpaF9KS92g/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDdoN3c3Y3B6M2plOTZ3MWg1M3luZGtiZzRwaDZ5cGl5b3dxaGZvaCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/rMt21mWOyuxcoLwgwU/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OTdiZms0MnNpdDZiZnN0bmU4bGM1b2Zvazhub3JwbWdrbGxrd3A3NiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/afPx1UGhOs4d0dvzkI/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bzRub29nbTV2c3pyNGg0Z2ZiZHR4Z214bms3NWpjeTIxeHhpMTZuOSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/kHaUMWyVd1hiU/giphy.gif",
+      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDJxdnFzZTdmdWo0Njk4YmxuZ3QybWkxaDJ3NXlscXB2dWlqcm1lYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MOWPkhRAUbR7i/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDQ5dzJyMGM1aHJuenN0NXMwYTljNWY0aXhqdzh1MDJzYzM1bmU3YyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y0Pci1dwXkzfLh1400/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3FuN2F2Mmt0czVvOXlqNXBrbWNjenljMjJiMGRxZTdtbTlndzRlcyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/ZYVOfZhl8imYOdY1aF/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjgzMnJ4dWluN3dhMnQ4NXlmcjRuaXRwY29zNGFqZmRvNWZzcTV6ciZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/nDSlfqf0gn5g4/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3Z2x5Y3pydmFoNmdyMW55MXlqanVmdWZuem8yODVrcHl2aXAwY2w5NyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/dJo9h2zrdANo1GO3pd/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Ii4vBvPYi7WFzxtOYX/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnhxc2VvaDdiZGgxOGIwczkydzU0aTFzcDB6OWJpM2E5aDZzZncxZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aF8IHR5OtfvQk/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MnNpNmI4NWIxNmo2d3EwMDQ3ODl0NzRldGxmZHRsNWNndjRmc2phNCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y1L0dHsQrUpkv8Org7/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDdwaDV3dnNudTl0bzdrOXk5ajc5ZWh3enBkbjVuYnhtaTg5MGhxMiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/WQ66TMWNLR37xB2SQk/giphy.gif",
+      "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3g3aDkwNmJ1YWJ0aDhkdmJxOXFjMnU4MTZjNHZyb2FnaWlycHJtZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oMLJaPmbUnoC4/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcnVsN3VjNGFsd3U4dTQ3Y3F2a3JncTUwMTF5eGFoeGh0b2R6ZWJuZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/DRsN032KfVl19CCnqK/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MXJjaXI3MzByMzc2MWR2ZzAxeWQ4end4bXN6MjdzNmQyODJ5NTFzYSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/f7eiZxbjXcqKteMz1X/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExanNvNHNjbjE0bG05YWVpY213aXI2djFkODh0end1aWhmZnJ1NWV1MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/avLffXT6HClxIEidov/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cWQwMnY1bHQxcWl6aDVrazU4YnlrcjZmbWRpMGh3aW5hcXBxZWZ5MSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/QZ59EHWBY7oQyft1Zx/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDYzbzlpb2lzem1ieTZoYTR3bTBpaHRobXhqZ3F1Nmh0czBnN3AxbSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aDatXkGQsfgXK/giphy.gif"
+    ];
+    const TV_MIN_STATIC = 400;   // static shows at least this long (ms) on every channel change
+    const TV_MAX_STATIC = 1500;  // static never stays longer than this, the new channel is shown anyway
+    const TV_HIDE_MS = 1000;     // the time and channel box fade out this long after the TV turns on / the channel changes
 
-    const section = document.querySelector(".certificates");
-    const wrapper = section && section.querySelector(".swiper-wrapper");
+    const tv = document.getElementById("tvScreen");
+    const glass = tv.querySelector(".tv-glass");
+    const view = document.getElementById("tvView");
+    const pic = document.getElementById("tvPic");
+    const clock = document.getElementById("clock");
+    const date = document.getElementById("date");
+    const indicator = document.getElementById("channelIndicator");
+    const fadeables = [document.getElementById("calendar"), indicator];
 
-    if (wrapper) {
-      // Build the slides right away (just empty frames) so the carousel has its size;
-      // the images themselves are lazy and only download when near the screen.
-      for (let n = 1; n <= CERT_COUNT; n++) {
-        const slide = document.createElement("div");
-        slide.className = "swiper-slide";
-        slide.innerHTML = `<div class="cert-card"><div class="cert-thumb-wrap loading"></div></div>`;
-        const wrap = slide.querySelector(".cert-thumb-wrap");
+    let on = false, current = 0, token = 0, visible = true;
 
-        const img = document.createElement("img");
-        img.alt = `Certificate ${n}`;
-        img.decoding = "async";
-        img.loading = "lazy";
-        let extIndex = 0;
-        const done = () => {
-          img.classList.add("loaded");
-          wrap.classList.remove("loading");
-        };
-        img.addEventListener("load", done);
-        img.addEventListener("error", () => {
-          extIndex++;
-          if (extIndex < CERT_EXTS.length) {
-            img.src = `${CERT_DIR}Certificate ${n}.${CERT_EXTS[extIndex]}`;
-          } else {
-            wrap.classList.remove("loading");
-            console.warn("Certificate image not found:", n);
-          }
+    const updateClock = () => {
+      const now = new Date(), h = now.getHours();
+      clock.textContent = `${h % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+      date.textContent = now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+    };
+    let clockTimer = null;
+    const syncClock = () => {
+      const run = on && visible;
+      if (run && !clockTimer) { updateClock(); clockTimer = setInterval(updateClock, 1000); }
+      if (!run && clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    };
+    if ("IntersectionObserver" in window)
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; syncClock(); }).observe(tv);
+
+    let hideTimeout;
+    const showElements = () => fadeables.forEach((el) => el.classList.remove("hidden"));
+    const startHideTimer = () => {
+      clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => fadeables.forEach((el) => el.classList.add("hidden")), TV_HIDE_MS);
+    };
+
+    const cache = new Map();
+    const load = (i) => {
+      if (!cache.has(i)) cache.set(i, new Promise((res) => {
+        const im = new Image();
+        im.onload = () => res(true);
+        im.onerror = () => res(false);
+        im.src = tvChannels[i];
+      }));
+      return cache.get(i);
+    };
+    const preloadAround = (i) => {
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+      idle(() => { load((i + 1) % tvChannels.length); load((i - 1 + tvChannels.length) % tvChannels.length); });
+    };
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const tune = async (i) => {
+      const my = ++token;
+      current = i;
+      indicator.textContent = "CH " + String(i + 1).padStart(2, "0");
+      view.classList.add("switching");                                   // static on
+      const t0 = performance.now();
+      const ready = load(i);
+      await Promise.race([ready, sleep(TV_MAX_STATIC)]);                 // wait for the picture (not forever)
+      await sleep(Math.max(0, TV_MIN_STATIC - (performance.now() - t0)));
+      if (my !== token || !on) return;                                   // changed again / turned off meanwhile
+      pic.style.backgroundImage = `url('${tvChannels[i]}')`;             // the channel really changes here
+      view.classList.remove("switching");                                // static off
+      preloadAround(i);
+    };
+
+    const powerOn = () => {
+      on = true;
+      tv.classList.add("on");
+      glass.classList.add("is-on");
+      view.classList.add("powering-on");
+      view.addEventListener("animationend", () => view.classList.remove("powering-on"), { once: true });
+      syncClock();
+      tune(current);
+      showElements();
+      startHideTimer();
+    };
+    const powerOff = () => {
+      on = false;
+      token++;
+      tv.classList.remove("on");
+      view.classList.remove("powering-on", "switching");
+      view.classList.add("powering-off");
+      clearTimeout(hideTimeout);
+      syncClock();
+      setTimeout(() => {
+        if (on) return;
+        view.classList.remove("powering-off");
+        glass.classList.remove("is-on");
+        pic.style.backgroundImage = "";
+      }, 560);
+    };
+    const step = (dir) => {
+      if (!on) return;
+      tune((current + dir + tvChannels.length) % tvChannels.length);
+      showElements();
+      startHideTimer();
+    };
+
+    document.getElementById("tvPowerKnob").addEventListener("click", () => (on ? powerOff() : powerOn()));
+    document.getElementById("tvPrev").addEventListener("click", () => step(-1));
+    document.getElementById("tvNext").addEventListener("click", () => step(1));
+
+    tv.addEventListener("keydown", (e) => {
+      if (!on || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    });
+
+    glass.addEventListener("mouseenter", () => { showElements(); clearTimeout(hideTimeout); });
+    glass.addEventListener("mouseleave", () => { if (on) startHideTimer(); });
+    glass.addEventListener("click", () => { if (!on) return; showElements(); startHideTimer(); });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Skills Section
+  // ---------------------------------------------------------------------------
+  {
+    // Edit this list: category { title, color, items: [{ name, icon }] }
+    // icon = a skillicons.dev id ("python"), a full link, or a local file ("./Assets/Icons/python.svg")
+    const SKILLS = [
+      {
+        title: "Languages",
+        color: "#f8f5e9",
+        items: [
+          { name: "C", icon: "c" },
+          { name: "C++", icon: "cpp" },
+          { name: "Python", icon: "python" },
+        ],
+      },
+      {
+        title: "Front-End",
+        color: "#ff90bc",
+        items: [
+          { name: "HTML", icon: "html" },
+          { name: "CSS", icon: "css" },
+          { name: "SCSS", icon: "sass" },
+          { name: "Bootstrap", icon: "bootstrap" },
+          { name: "Tailwind", icon: "tailwind" },
+          { name: "JavaScript", icon: "js" },
+          { name: "TypeScript", icon: "ts" },
+          { name: "React", icon: "react" },
+          { name: "reactbootstrap", icon: "https://go-skill-icons.vercel.app/api/icons?i=reactbootstrap" },
+          { name: "Vue.js", icon: "vue" },
+          { name: "Vite", icon: "vite" },
+        ],
+      },
+      {
+        title: "Back-End",
+        color: "#7a83ff",
+        items: [
+          { name: "Node.js", icon: "nodejs" },
+          { name: "Express", icon: "express" },
+          { name: "MongoDB", icon: "mongodb" },
+          { name: "FastAPI", icon: "fastapi" },
+          { name: "Flask", icon: "flask" },
+          { name: "Django", icon: "django" },
+          { name: "api", icon: "https://go-skill-icons.vercel.app/api/icons?i=api" },
+          { name: "Postman", icon: "postman" },
+        ],
+      },
+      {
+        title: "AI & ML",
+        color: "#abf9ff",
+        items: [
+          { name: "PyTorch", icon: "pytorch" },
+          { name: "Scikit-learn", icon: "sklearn" },
+          { name: "TensorFlow", icon: "tensorflow" },
+          { name: "mlflow", icon: "https://go-skill-icons.vercel.app/api/icons?i=mlflow" },
+          { name: "Google Colab", icon: "https://go-skill-icons.vercel.app/api/icons?i=googlecolab" },
+          { name: "Hugging face", icon: "https://go-skill-icons.vercel.app/api/icons?i=huggingface" },
+          { name: "Kaggle", icon: "https://go-skill-icons.vercel.app/api/icons?i=kaggle" },
+          { name: "Azure", icon: "https://go-skill-icons.vercel.app/api/icons?i=azure" },
+          { name: "AWS", icon: "aws" },
+        ],
+      },
+      {
+        title: "Data Processing & Visualization",
+        color: "#ffb84d",
+        items: [
+          { name: "sqlserver", icon: "https://go-skill-icons.vercel.app/api/icons?i=sqlserver" },
+          { name: "Excel", icon: "https://go-skill-icons.vercel.app/api/icons?i=excel" },
+          { name: "Pandas", icon: "https://go-skill-icons.vercel.app/api/icons?i=pandas" },
+          { name: "NumPy", icon: "https://go-skill-icons.vercel.app/api/icons?i=numpy" },
+          { name: "Matplotlib", icon: "https://go-skill-icons.vercel.app/api/icons?i=matplotlib" },
+          { name: "Seaborn", icon: "https://go-skill-icons.vercel.app/api/icons?i=seaborn" },
+          { name: "Plotly", icon: "https://go-skill-icons.vercel.app/api/icons?i=plotly" },
+          { name: "Power BI", icon: "https://go-skill-icons.vercel.app/api/icons?i=pbi" },
+          { name: "Tableau", icon: "https://go-skill-icons.vercel.app/api/icons?i=tableau" },
+          { name: "Streamlit", icon: "https://go-skill-icons.vercel.app/api/icons?i=streamlit" },
+        ],
+      },
+      {
+        title: "Deployment",
+        color: "#ff6b6b",
+        items: [
+          { name: "Vercel", icon: "https://go-skill-icons.vercel.app/api/icons?i=vercel" },
+          { name: "Netlify", icon: "https://go-skill-icons.vercel.app/api/icons?i=netlify" },
+        ],
+      },
+      {
+        title: "Version Control",
+        color: "#94ff9f",
+        items: [
+          { name: "Git", icon: "git" },
+          { name: "gitbash", icon: "https://go-skill-icons.vercel.app/api/icons?i=gitbash" },
+          { name: "GitHub", icon: "github" },
+          { name: "github desktop", icon: "https://go-skill-icons.vercel.app/api/icons?i=githubdesktop" },
+        ],
+      },
+      {
+        title: "Prototyping",
+        color: "#c084fc",
+        items: [
+          { name: "Figma", icon: "figma" },
+          { name: "Framer", icon: "https://go-skill-icons.vercel.app/api/icons?i=framer" },
+        ],
+      },
+      {
+        title: "Developer Tools",
+        color: "#fdfb66",
+        items: [
+          { name: "vscode", icon: "https://go-skill-icons.vercel.app/api/icons?i=vscode" },
+          { name: "atom", icon: "https://go-skill-icons.vercel.app/api/icons?i=atom" },
+          { name: "Cursor", icon: "https://go-skill-icons.vercel.app/api/icons?i=cursor" },
+          { name: "Notion", icon: "notion" },
+          { name: "Chatgpt", icon: "https://go-skill-icons.vercel.app/api/icons?i=chatgpt" },
+          { name: "DeepSeek", icon: "https://go-skill-icons.vercel.app/api/icons?i=deepseek" },
+          { name: "Claude", icon: "https://go-skill-icons.vercel.app/api/icons?i=claude" },
+          { name: "gemini", icon: "https://go-skill-icons.vercel.app/api/icons?i=gemini" },
+          { name: "github copilot", icon: "https://go-skill-icons.vercel.app/api/icons?i=githubcopilot" },
+          { name: "Jupyter", icon: "https://go-skill-icons.vercel.app/api/icons?i=jupyter" },
+          { name: "markdown", icon: "https://go-skill-icons.vercel.app/api/icons?i=markdown" },
+        ],
+      },
+      {
+        title: "Operating System",
+        color: "#36a3d9",
+        items: [
+          { name: "windows", icon: "https://go-skill-icons.vercel.app/api/icons?i=windows" },
+          { name: "linux", icon: "https://go-skill-icons.vercel.app/api/icons?i=linux" },
+        ],
+      },
+      {
+        title: "Video Editing",
+        color: "#5b94f5",
+        items: [
+          { name: "Davinci Resolve", icon: "https://go-skill-icons.vercel.app/api/icons?i=davinci" },
+          { name: "premiere", icon: "https://go-skill-icons.vercel.app/api/icons?i=premiere" },
+        ],
+      },
+    ];
+
+    const group = document.getElementById("skillGroup");
+    if (group) {
+      const tilts = [-6, 4, -3, 6, -5, 3, -4, 5];
+      const iconUrl = (icon) =>
+        /[\/.]/.test(icon) ? icon : "https://skillicons.dev/icons?i=" + icon;
+
+      SKILLS.forEach((cat) => {
+        const lid = document.createElement("div");
+        lid.className = "skill-lid";
+        lid.style.setProperty("--c", cat.color);
+
+        const tape = document.createElement("div");
+        tape.className = "skill-tape";
+        tape.textContent = cat.title;
+
+        const wrap = document.createElement("div");
+        wrap.className = "skill-stickers";
+
+        cat.items.forEach((item, k) => {
+          const st = document.createElement("div");
+          st.className = "skill-sticker";
+          st.style.setProperty("--r", tilts[(k * 3 + cat.title.length) % tilts.length] + "deg");
+
+          const die = document.createElement("div");
+          die.className = "skill-die";
+          const img = document.createElement("img");
+          img.src = iconUrl(item.icon);
+          img.alt = item.name;
+          img.width = img.height = 48;
+          img.loading = "lazy";
+          img.decoding = "async";
+          die.appendChild(img);
+
+          const label = document.createElement("span");
+          label.textContent = item.name;
+
+          st.append(die, label);
+          wrap.appendChild(st);
         });
-        img.src = `${CERT_DIR}Certificate ${n}.${CERT_EXTS[0]}`;
-        wrap.appendChild(img);
 
-        slide.querySelector(".cert-card").addEventListener("click", () => {
-          window.open(encodeURI(`${PDF_DIR}Certificate ${n}.pdf`), "_blank", "noopener");
-        });
-        wrapper.appendChild(slide);
-      }
-
-      // Swiper itself is only downloaded when this section is close.
-      whenNear(section, async () => {
-        try {
-          await Promise.all([
-            loadScript(LIBS.swiperJs),
-            loadStyle(LIBS.swiperCss),
-          ]);
-        } catch {
-          console.warn("Swiper did not load, the certificates carousel is unavailable.");
-          return;
-        }
-        let swiper = null;
-        try {
-          swiper = new Swiper(".certificates .mySwiper", {
-            slidesPerView: 1,
-            spaceBetween: 20,
-            loop: true,
-            grabCursor: true,
-            keyboard: { enabled: true },
-            pagination: {
-              el: ".certificates .swiper-pagination",
-              clickable: true,
-            },
-            navigation: {
-              nextEl: ".certificates .swiper-button-next",
-              prevEl: ".certificates .swiper-button-prev",
-            },
-            autoplay: {
-              delay: 3000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            },
-            breakpoints: {
-              640: { slidesPerView: 2, spaceBetween: 24 },
-              1024: { slidesPerView: 3, spaceBetween: 30 },
-            },
-          });
-        } catch (error) {
-          console.error("Swiper initialization failed:", error);
-          return;
-        }
-        // Only autoplay while the carousel is on screen.
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver((entries) => {
-            if (entries.some((e) => e.isIntersecting)) swiper.autoplay.start();
-            else swiper.autoplay.stop();
-          }).observe(section);
-        }
-      }, "300px");
+        lid.append(tape, wrap);
+        group.appendChild(lid);
+      });
     }
   }
 
@@ -2391,76 +2652,123 @@
   // Comics Section
   // ---------------------------------------------------------------------------
   {
-    whenNear(document.querySelector(".comics"), async () => {
-      const range = (a, b) =>
-        Array.from({ length: b - a + 1 }, (_, i) => a + i);
-      const pageNumbers = [
-        1,
-        ...range(5, 16),
-        ...range(60, 79),
-        ...range(81, 100),
-      ];
-      const pages = pageNumbers.map((n) =>
-        encodeURI(
-          `./Assets/Images/Spider-Verse - Amazing Spider-Man/${String(n).padStart(4, "0")}.jpg`,
-        ),
+  // EVERYTHING you edit lives in the COMICS list below.
+  // To add a comic, copy one { ... } block, change the values, done.
+  //   title       the name on the poster
+  //   cover       the cover image (link or ./path)
+  //   description the text shown when you hover the poster
+  //   badge       the small yellow tag (default "Read")
+  //   pages       the images shown in the reader, in order. Use pagesFrom(...) or a plain list.
+  // Posters sit up to 3 per row; the 1st leans left, the 2nd leans right, and so on.
+  (() => {
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+    const pagesFrom = (folder, numbers, ext = "jpg") =>
+      numbers.map((n) => encodeURI(`${folder}/${String(n).padStart(4, "0")}.${ext}`));
+
+    const COMICS = [
+      {
+        title: "Spider-Man",
+        cover: "https://comic-watch.com/wp-content/uploads/2022/03/ASM2022001_Bagley-1349x2048.jpg",
+        badge: "Read",
+        description:
+          "With great power comes great responsibility. Peter Parker, a young man gifted with incredible agility and spider-like abilities, balances his life as a student, a friend, and New York's web-slinging protector. Whether facing off against the Green Goblin, Venom, or his own inner struggles, Spider-Man never backs down, proving that even the smallest hero can make the biggest difference.",
+        pages: pagesFrom("./Assets/Images/Spider-Verse - Amazing Spider-Man", [1, ...range(5, 16), ...range(60, 79), ...range(81, 100)]),
+      },
+    ];
+
+    const section = document.querySelector(".comics");
+    const list = section.querySelector(".posters-container");
+    const modal = section.querySelector(".comic-modal");
+    const modalImg = modal.querySelector(".modal-image");
+    const prevBtn = modal.querySelector(".prev");
+    const nextBtn = modal.querySelector(".next");
+    const countDisplay = modal.querySelector(".image-count");
+
+    let pages = [];
+    let currentIndex = 0;
+
+    const make = (tag, className, text) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+
+    const preload = (i) => {
+      if (pages.length) new Image().src = pages[(i + pages.length) % pages.length];
+    };
+
+    const updateModal = () => {
+      modalImg.src = pages[currentIndex];
+      countDisplay.textContent = `${currentIndex + 1}/${pages.length}`;
+      preload(currentIndex + 1);
+      preload(currentIndex - 1);
+    };
+
+    const closeModal = () => {
+      modal.style.display = "none";
+      modalImg.removeAttribute("src");
+    };
+
+    const openComic = (comic) => {
+      pages = comic.pages || [];
+      if (!pages.length) return;
+      currentIndex = 0;
+      updateModal();
+      modal.style.display = "block";
+    };
+
+    COMICS.forEach((comic) => {
+      const poster = make("div", "poster");
+      poster.tabIndex = 0;
+      poster.setAttribute("role", "button");
+      poster.setAttribute("aria-label", `Read ${comic.title}`);
+
+      const img = make("img");
+      img.src = comic.cover;
+      img.alt = `${comic.title} cover`;
+      img.decoding = "async";
+
+      const caption = make("div", "caption");
+      caption.append(
+        make("h2", "", comic.title),
+        make("span", "pages", comic.pages && comic.pages.length ? `${comic.pages.length} pages` : ""),
+        make("p", "desc", comic.description || ""),
       );
 
-      const modal = document.querySelector(".comic-modal");
-      const modalImg = modal.querySelector(".modal-image");
-      const prevBtn = modal.querySelector(".prev");
-      const nextBtn = modal.querySelector(".next");
-      const countDisplay = modal.querySelector(".image-count");
-      const pageBadge = document.querySelector(".poster .pages");
-
-      let currentIndex = 0;
-      pageBadge.textContent = `${pages.length} pages`;
-
-      const preload = (i) => {
-        new Image().src = pages[(i + pages.length) % pages.length];
-      };
-
-      const updateModal = () => {
-        modalImg.src = pages[currentIndex];
-        countDisplay.textContent = `${currentIndex + 1}/${pages.length}`;
-        preload(currentIndex + 1);
-        preload(currentIndex - 1);
-      };
-
-      const closeModal = () => {
-        modal.style.display = "none";
-        modalImg.removeAttribute("src");
-      };
-
-      document.querySelector(".poster").addEventListener("click", () => {
-        currentIndex = 0;
-        updateModal();
-        modal.style.display = "block";
+      poster.append(make("span", "badge", comic.badge || "Read"), img, caption);
+      poster.addEventListener("click", () => openComic(comic));
+      poster.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openComic(comic);
+        }
       });
-
-      modal.querySelector(".close-modal").addEventListener("click", closeModal);
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-      });
-
-      prevBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
-        updateModal();
-      });
-      nextBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        currentIndex = (currentIndex + 1) % pages.length;
-        updateModal();
-      });
-
-      window.addEventListener("keydown", (e) => {
-        if (modal.style.display !== "block") return;
-        if (e.key === "ArrowLeft") prevBtn.click();
-        if (e.key === "ArrowRight") nextBtn.click();
-        if (e.key === "Escape") closeModal();
-      });
+      list.append(poster);
     });
+
+    modal.querySelector(".close-modal").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+      updateModal();
+    });
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentIndex = (currentIndex + 1) % pages.length;
+      updateModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (modal.style.display !== "block") return;
+      if (e.key === "ArrowLeft") prevBtn.click();
+      if (e.key === "ArrowRight") nextBtn.click();
+      if (e.key === "Escape") closeModal();
+    });
+  })();
   }
 
   // ---------------------------------------------------------------------------
@@ -2472,41 +2780,31 @@
 
       const CFG = { max: 3, dmgScale: 0.28, spread: 0.6, miss: 0.1, crit: 0.15, critMul: 1.8, armor: 2500 };
 
-      // real teams, a hero can be in several. Only the strongest bonus on a side counts. boost = extra power for 2 / 3 members together
+      // Every team gives the same bonus: +3% power to all its members on that side with 2 together, +6% with 3 together.
+      // A hero can be in several teams. Only the strongest bonus on a side counts.
+      const BOOST = { 2: 0.04, 3: 0.08 };
       const SYNERGY = [
-        { name: "Fantastic Four", members: ["mrfantastic", "humantorch", "thething"], boost: { 2: 0.04, 3: 0.08 } },
-        { name: "Avengers", members: ["captainamerica", "ironman", "thor", "hulk", "hawkeye", "spiderman", "blackpanther", "strange", "wintersoldier"], boost: { 2: 0.03, 3: 0.06 } },
-        { name: "West Coast Avengers", members: ["ironman", "hawkeye", "moonknight"], boost: { 2: 0.03, 3: 0.06 } },
-        { name: "X-Men", members: ["wolverine", "cyclops", "gambit"], boost: { 2: 0.04, 3: 0.08 } },
-        { name: "X-Force", members: ["wolverine", "deadpool"], boost: { 2: 0.04 } },
-        { name: "Guardians of the Galaxy", members: ["rocket", "groot"], boost: { 2: 0.04 } },
-        { name: "Asgardians", members: ["thor", "loki"], boost: { 2: 0.04 } },
-        { name: "Cap & Bucky", members: ["captainamerica", "wintersoldier"], boost: { 2: 0.04 } },
-        { name: "Justice League", members: ["batman", "superman", "flash", "greenlantern", "cyborg"], boost: { 2: 0.03, 3: 0.06 } },
-        { name: "Teen Titans", members: ["nightwing", "cyborg", "robin"], boost: { 2: 0.04, 3: 0.08 } },
-        { name: "Bat Family", members: ["batman", "nightwing", "robin"], boost: { 2: 0.04, 3: 0.08 } },
-        { name: "Earthrealm Defenders", members: ["raiden", "liukang", "kunglao", "johnnycage", "kenshi", "scorpion", "subzero"], boost: { 2: 0.03, 3: 0.06 } },
-        { name: "Shaolin Monks", members: ["liukang", "kunglao"], boost: { 2: 0.04 } },
+        { name: "Avengers", members: ["captainamerica", "ironman", "thor", "hulk", "spiderman", "blackpanther", "strange", "wintersoldier"] },
+        { name: "Fantastic Four", members: ["mrfantastic", "humantorch", "thething"] },
+        { name: "Guardians of the Galaxy", members: ["starlord", "rocket", "groot"] },
+        { name: "X-Men", members: ["wolverine", "gambit", "cyclops"] },
+        { name: "X-Force", members: ["wolverine", "deadpool"] },
+        { name: "Asgardians", members: ["thor", "loki"] },
+        { name: "Cap & Bucky", members: ["captainamerica", "wintersoldier"] },
+        { name: "Justice League", members: ["batman", "superman", "flash", "greenlantern", "aquaman", "cyborg", "greenarrow"] },
+        { name: "Batman and Robin", members: ["batman", "robin"] },
+        { name: "Earthrealm Defenders", members: ["raiden", "liukang", "kunglao", "johnnycage", "kenshi", "scorpion", "subzero"] },
+        { name: "Shaolin Monks", members: ["liukang", "kunglao"] },
       ];
 
       function synergyOf(team) {
         let best = null;
         SYNERGY.forEach((s) => {
           const n = team.filter((h) => s.members.includes(h.id)).length;
-          const b = s.boost[n];
-          if (b && (!best || b > best.boost)) best = { name: s.name, boost: b, count: n, size: s.members.length };
+          const b = BOOST[n];
+          if (b && (!best || b > best.boost)) best = { name: s.name, boost: b, count: n };
         });
         return best;
-      }
-
-      // every team the heroes form together (the Team Dex counts all of them)
-      function matchesOf(team) {
-        const out = [];
-        SYNERGY.forEach((s) => {
-          const n = team.filter((h) => s.members.includes(h.id)).length;
-          if (s.boost[n]) out.push({ name: s.name, boost: s.boost[n], count: n, size: s.members.length });
-        });
-        return out;
       }
 
       function powerOf(h) {
@@ -2530,10 +2828,10 @@
         return { dmg: d, kind: crit ? "crit" : "hit" };
       }
 
-      // extraB = extra stat boost for team B on top of its team bonus (used by the harder run levels)
-      function simulate(teamA, teamB, rnd, extraB) {
+      // the whole fight is worked out first, then play() animates it
+      function simulate(teamA, teamB, rnd) {
         const sa = synergyOf(teamA), sb = synergyOf(teamB);
-        const fa = teamA.map((h) => fighter(h, sa ? sa.boost : 0)), fb = teamB.map((h) => fighter(h, (sb ? sb.boost : 0) + (extraB || 0)));
+        const fa = teamA.map((h) => fighter(h, sa ? sa.boost : 0)), fb = teamB.map((h) => fighter(h, sb ? sb.boost : 0));
         const duels = [];
         let ia = 0, ib = 0;
         while (ia < fa.length && ib < fb.length) {
@@ -2555,78 +2853,42 @@
         return { fa: fa, fb: fb, sa: sa, sb: sb, duels: duels, winner: ia < fa.length ? "a" : "b" };
       }
 
-      // ----- the 10 match run: every few wins the enemy gets bigger and stronger -----
-      const RUN = { length: 10 };
-      const LEVELS = [
-        { from: 1, name: "Normal", boost: 0, min: 1, max: 2 },
-        { from: 5, name: "Hard", boost: 0.04, min: 2, max: 3 },
-        { from: 7, name: "Harder", boost: 0.07, min: 3, max: 3 },
-        { from: 9, name: "Legendary", boost: 0.11, min: 3, max: 3 },
-      ];
-      const BOSS = { name: "Final Boss", boost: 0.12, min: 3, max: 3, boss: true };
-
-      function levelOf(match) {
-        let lv = LEVELS[0];
-        LEVELS.forEach((l) => { if (match >= l.from) lv = l; });
-        if (match === RUN.length) return BOSS;
-        if (match > RUN.length) return { name: "Endless", boost: BOSS.boost + 0.03 * (match - RUN.length), min: 3, max: 3 };
-        return lv;
-      }
-
-      // the enemy never includes your own heroes. The final boss is the 3 strongest heroes you did not pick.
-      function enemyFor(match, mine, rnd) {
-        const lv = levelOf(match);
-        const pool = HEROES.filter((h) => !mine.includes(h));
-        const team = lv.boss
-          ? pool.slice().sort((x, y) => powerOf(y) - powerOf(x)).slice(0, 3)
-          : pool.slice().sort(() => rnd() - 0.5).slice(0, lv.min + Math.floor(rnd() * (lv.max - lv.min + 1)));
-        return { team: team, boost: lv.boost };
-      }
-
       const P = "./Assets/Images/Model Portraits/";
-      // id, name, portrait, color, stats.
+      // id, name, portrait (file name without extension: png, webp, jpg and jpeg are tried in that order), color, stats.
       // STR = offensive power, ABL = skill and powers, DEF = durability, HP = stamina and regeneration (measured against how strong each one is in the comics, films and games)
       const HEROES = [
-        { id: "spiderman", name: "Spider Man", portrait: P + "img_spider-man.png", color: "#0D92F4", stats: { str: 1080, abl: 1130, def: 1000, hp: 1040 } },
-        { id: "venom", name: "Venom", portrait: P + "img_venom.png", color: "#5d6b78", stats: { str: 1180, abl: 1080, def: 1120, hp: 1150 } },
-        { id: "joker", name: "Joker", portrait: P + "Injustice2TheJokerLastLaugh.webp", color: "#8738ae", stats: { str: 800, abl: 1000, def: 820, hp: 860 } },
-        { id: "batman", name: "Batman", portrait: P + "Injustice2BatmanArkhamKnight.webp", color: "#243642", stats: { str: 960, abl: 1130, def: 960, hp: 980 } },
-        { id: "thor", name: "Thor", portrait: P + "img_thor.png", color: "#789d40", stats: { str: 1200, abl: 1190, def: 1180, hp: 1200 } },
-        { id: "strange", name: "Doctor Strange", portrait: P + "img_doctor-strange.png", color: "#7b2d2d", stats: { str: 1100, abl: 1240, def: 1120, hp: 1080 } },
-        { id: "wolverine", name: "Wolverine", portrait: P + "img_deadpool-wolverine.png", color: "#b9b22b", stats: { str: 1060, abl: 1140, def: 1100, hp: 1150 } },
-        { id: "deadpool", name: "Deadpool", portrait: P + "img_deadpool.png", color: "#a52b2b", stats: { str: 960, abl: 1070, def: 990, hp: 1150 } },
-        { id: "blackpanther", name: "Black Panther", portrait: P + "img_black-panther.png", color: "#3b2a5e", stats: { str: 1040, abl: 1150, def: 1060, hp: 1040 } },
-        { id: "hulk", name: "Hulk", portrait: P + "img_bruce-banner.png", color: "#2f7a3a", stats: { str: 1250, abl: 1000, def: 1220, hp: 1250 } },
-        { id: "captainamerica", name: "Captain America", portrait: P + "img_captain-america.png", color: "#1b3a6b", stats: { str: 1050, abl: 1090, def: 1120, hp: 1070 } },
-        { id: "daredevil", name: "Daredevil", portrait: P + "img_daredevil.png", color: "#7a1414", stats: { str: 960, abl: 1050, def: 940, hp: 970 } },
-        { id: "gambit", name: "Gambit", portrait: P + "img_gambit.png", color: "#6a2f4f", stats: { str: 960, abl: 1050, def: 860, hp: 900 } },
-        { id: "humantorch", name: "Human Torch", portrait: P + "img_human-torch.png", color: "#d9531e", stats: { str: 1010, abl: 1140, def: 900, hp: 960 } },
-        { id: "moonknight", name: "Moon Knight", portrait: P + "img_fist-of-vengeance.png", color: "#9aa1b5", stats: { str: 1020, abl: 1080, def: 1010, hp: 1040 } },
-        { id: "mrfantastic", name: "Mr. Fantastic", portrait: P + "img_mister-fantastic.png", color: "#1c5fa8", stats: { str: 1000, abl: 1190, def: 1100, hp: 1060 } },
-        { id: "thething", name: "The Thing", portrait: P + "img_the-thing.png", color: "#b5651d", stats: { str: 1180, abl: 900, def: 1200, hp: 1180 } },
-        { id: "wintersoldier", name: "Winter Soldier", portrait: P + "img_winter-soldier.png", color: "#3b3f47", stats: { str: 1040, abl: 1050, def: 1000, hp: 1030 } },
-        { id: "blade", name: "Blade", portrait: P + "img_blade", color: "#2b2b33", stats: { str: 1030, abl: 1050, def: 1000, hp: 1040 } },
-        { id: "cyclops", name: "Cyclops", portrait: P + "img_cyclops", color: "#c9461d", stats: { str: 1060, abl: 1130, def: 920, hp: 970 } },
-        { id: "groot", name: "Groot", portrait: P + "img_groot", color: "#4f7a2a", stats: { str: 1100, abl: 980, def: 1120, hp: 1150 } },
-        { id: "rocket", name: "Rocket Raccoon", portrait: P + "img_guardians-of-the-galaxy-vol-3", color: "#a8552b", stats: { str: 900, abl: 1050, def: 800, hp: 840 } },
-        { id: "hawkeye", name: "Hawkeye", portrait: P + "img_hawkeye", color: "#5a3a8c", stats: { str: 930, abl: 1050, def: 840, hp: 880 } },
-        { id: "loki", name: "Loki", portrait: P + "img_loki-season-2", color: "#1f6b4a", stats: { str: 1010, abl: 1180, def: 1010, hp: 1030 } },
-        { id: "ironman", name: "Iron Man", portrait: P + "img_the-avengers", color: "#b3201f", stats: { str: 1140, abl: 1200, def: 1160, hp: 1080 } },
-        { id: "punisher", name: "The Punisher", portrait: P + "img_vengeful-vigilante", color: "#3a3d44", stats: { str: 920, abl: 1000, def: 900, hp: 940 } },
-        { id: "cyborg", name: "Cyborg", portrait: P + "Injustice2Cyborg", color: "#8a2a2a", stats: { str: 1120, abl: 1120, def: 1130, hp: 1100 } },
-        { id: "greenlantern", name: "Green Lantern", portrait: P + "Injustice2GreenLantern", color: "#14a05a", stats: { str: 1150, abl: 1210, def: 1100, hp: 1090 } },
-        { id: "nightwing", name: "Nightwing", portrait: P + "Injustice2Nightwing", color: "#2a3f8f", stats: { str: 930, abl: 1060, def: 920, hp: 950 } },
-        { id: "robin", name: "Robin", portrait: P + "Injustice2RobinBlademaster", color: "#8c2f2f", stats: { str: 880, abl: 1030, def: 860, hp: 900 } },
-        { id: "superman", name: "Superman", portrait: P + "Injustice2Superman", color: "#1d57c4", stats: { str: 1250, abl: 1200, def: 1230, hp: 1250 } },
-        { id: "flash", name: "The Flash", portrait: P + "Injustice2TheFlash", color: "#c4281f", stats: { str: 1150, abl: 1230, def: 1000, hp: 1050 } },
-        { id: "johnnycage", name: "Johnny Cage", portrait: P + "JohnnyCage", color: "#6b6b73", stats: { str: 940, abl: 990, def: 920, hp: 950 } },
-        { id: "kabal", name: "Kabal", portrait: P + "KabalMK11", color: "#5a4a3a", stats: { str: 960, abl: 1010, def: 930, hp: 970 } },
-        { id: "kenshi", name: "Kenshi", portrait: P + "KenshiBalanced", color: "#7a2a2a", stats: { str: 950, abl: 1060, def: 920, hp: 960 } },
-        { id: "kunglao", name: "Kung Lao", portrait: P + "KungLaoShaolinFist", color: "#9a7a2a", stats: { str: 990, abl: 1060, def: 960, hp: 990 } },
-        { id: "liukang", name: "Liu Kang", portrait: P + "LiuKangKlassic", color: "#b8321f", stats: { str: 1050, abl: 1090, def: 1010, hp: 1040 } },
-        { id: "raiden", name: "Raiden", portrait: P + "RaidenThunderGod", color: "#3a7fc4", stats: { str: 1150, abl: 1210, def: 1130, hp: 1160 } },
-        { id: "scorpion", name: "Scorpion", portrait: P + "ScorpionInferno", color: "#c98a14", stats: { str: 1040, abl: 1090, def: 990, hp: 1020 } },
-        { id: "subzero", name: "Sub-Zero", portrait: P + "Sub-ZeroGrandmaster", color: "#2f8fc4", stats: { str: 1020, abl: 1090, def: 1010, hp: 1010 } },
+        { id: "batman", name: "Batman", portrait: P + "batman", color: "#243642", stats: { str: 960, abl: 1130, def: 960, hp: 980 } },
+        { id: "blackpanther", name: "Black Panther", portrait: P + "black-panther", color: "#3b2a5e", stats: { str: 1040, abl: 1150, def: 1060, hp: 1040 } },
+        { id: "captainamerica", name: "Captain America", portrait: P + "captain-america", color: "#1b3a6b", stats: { str: 1050, abl: 1090, def: 1120, hp: 1070 } },
+        { id: "daredevil", name: "Daredevil", portrait: P + "daredevil", color: "#7a1414", stats: { str: 960, abl: 1050, def: 940, hp: 970 } },
+        { id: "deadpool", name: "Deadpool", portrait: P + "deadpool", color: "#a52b2b", stats: { str: 960, abl: 1070, def: 990, hp: 1150 } },
+        { id: "strange", name: "Doctor Strange", portrait: P + "doctor-strange", color: "#7b2d2d", stats: { str: 1100, abl: 1240, def: 1120, hp: 1080 } },
+        { id: "flash", name: "The Flash", portrait: P + "flash", color: "#c4281f", stats: { str: 1150, abl: 1230, def: 1000, hp: 1050 } },
+        { id: "greenlantern", name: "Green Lantern", portrait: P + "greenlantern", color: "#14a05a", stats: { str: 1150, abl: 1210, def: 1100, hp: 1090 } },
+        { id: "groot", name: "Groot", portrait: P + "groot", color: "#4f7a2a", stats: { str: 1100, abl: 980, def: 1120, hp: 1150 } },
+        { id: "homelander", name: "Homelander", portrait: P + "homelander", color: "#1f3f8f", stats: { str: 1220, abl: 1100, def: 1180, hp: 1200 } },
+        { id: "hulk", name: "Hulk", portrait: P + "hulk", color: "#2f7a3a", stats: { str: 1250, abl: 1000, def: 1220, hp: 1250 } },
+        { id: "humantorch", name: "Human Torch", portrait: P + "human-torch", color: "#d9531e", stats: { str: 1010, abl: 1140, def: 900, hp: 960 } },
+        { id: "ironman", name: "Iron Man", portrait: P + "ironman", color: "#b3201f", stats: { str: 1140, abl: 1200, def: 1160, hp: 1080 } },
+        { id: "johnnycage", name: "Johnny Cage", portrait: P + "johnny-cage", color: "#6b6b73", stats: { str: 940, abl: 990, def: 920, hp: 950 } },
+        { id: "joker", name: "Joker", portrait: P + "joker", color: "#8738ae", stats: { str: 800, abl: 1000, def: 820, hp: 860 } },
+        { id: "liukang", name: "Liu Kang", portrait: P + "liu-kang", color: "#b8321f", stats: { str: 1050, abl: 1090, def: 1010, hp: 1040 } },
+        { id: "loki", name: "Loki", portrait: P + "loki", color: "#1f6b4a", stats: { str: 1010, abl: 1180, def: 1010, hp: 1030 } },
+        { id: "mrfantastic", name: "Mr. Fantastic", portrait: P + "mister-fantastic", color: "#1c5fa8", stats: { str: 1000, abl: 1190, def: 1100, hp: 1060 } },
+        { id: "moonknight", name: "Moon Knight", portrait: P + "moon-knight", color: "#9aa1b5", stats: { str: 1020, abl: 1080, def: 1010, hp: 1040 } },
+        { id: "peacemaker", name: "Peacemaker", portrait: P + "peacemaker", color: "#b5651d", stats: { str: 900, abl: 960, def: 880, hp: 920 } },
+        { id: "raiden", name: "Raiden", portrait: P + "raiden", color: "#3a7fc4", stats: { str: 1150, abl: 1210, def: 1130, hp: 1160 } },
+        { id: "scorpion", name: "Scorpion", portrait: P + "scorpion", color: "#c98a14", stats: { str: 1040, abl: 1090, def: 990, hp: 1020 } },
+        { id: "spiderman", name: "Spider Man", portrait: P + "spider-man", color: "#0D92F4", stats: { str: 1080, abl: 1130, def: 1000, hp: 1040 } },
+        { id: "subzero", name: "Sub-Zero", portrait: P + "sub-zero", color: "#2f8fc4", stats: { str: 1020, abl: 1090, def: 1010, hp: 1010 } },
+        { id: "superman", name: "Superman", portrait: P + "superman", color: "#1d57c4", stats: { str: 1250, abl: 1200, def: 1230, hp: 1250 } },
+        { id: "terminator", name: "Terminator", portrait: P + "terminator", color: "#7a2a2a", stats: { str: 1090, abl: 930, def: 1140, hp: 1060 } },
+        { id: "punisher", name: "The Punisher", portrait: P + "the-punisher", color: "#3a3d44", stats: { str: 920, abl: 1000, def: 900, hp: 940 } },
+        { id: "thething", name: "The Thing", portrait: P + "the-thing", color: "#b5651d", stats: { str: 1180, abl: 900, def: 1200, hp: 1180 } },
+        { id: "thor", name: "Thor", portrait: P + "thor", color: "#789d40", stats: { str: 1200, abl: 1190, def: 1180, hp: 1200 } },
+        { id: "venom", name: "Venom", portrait: P + "venom", color: "#5d6b78", stats: { str: 1180, abl: 1080, def: 1120, hp: 1150 } },
+        { id: "wintersoldier", name: "Winter Soldier", portrait: P + "winter-soldier", color: "#3b3f47", stats: { str: 1040, abl: 1050, def: 1000, hp: 1030 } },
+        { id: "wolverine", name: "Wolverine", portrait: P + "wolverine", color: "#b9b22b", stats: { str: 1060, abl: 1140, def: 1100, hp: 1150 } },
       ];
       const BY = {};
       HEROES.forEach((h) => {
@@ -2634,108 +2896,49 @@
         BY[h.id] = h;
       });
 
-      const RULES = {
-        single: "Pick 1 to 3 heroes for each side, then fight. Every match is a fresh start.",
-        dual: "Build a team of 1 to 3 and fight a run of 10 matches. It gets harder as you win. Win and the next match starts by itself (Auto). Lose and the run ends.",
-      };
-      const LEVEL_COLORS = { Normal: "#e8ecf4", Hard: "#ffb347", Harder: "#ff7a3d", Legendary: "#ff3b3b", "Final Boss": "#ff3b3b", Endless: "#c78bff" };
-      const BEST_KEY = "squadBestStreak";
-      const DEX_KEY = "squadTeamsFound";
-      const AUTO_GAP = 2000; // ms between a win and the next match when Auto is on
-      const state = { mode: "single", target: "a", teams: { a: [], b: [] }, fight: null, token: 0, speed: 1, skip: false, auto: true, timer: null, toast: null, cleared: 0, match: 0, best: loadBest(), found: new Set(loadFound()) };
+      const state = { target: "a", teams: { a: [], b: [] }, fight: null, token: 0, speed: 1, skip: false, drag: null };
 
       const q = (s) => document.querySelector(s);
       const qa = (s) => Array.from(document.querySelectorAll(s));
       const rnd = Math.random;
       const pct = (b) => "+" + Math.round(b * 100) + "%";
 
-      function loadBest() {
-        try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) { return 0; }
-      }
-      function saveBest() {
-        try { localStorage.setItem(BEST_KEY, String(state.best)); } catch (e) { }
-      }
-      function loadFound() {
-        try {
-          const v = JSON.parse(localStorage.getItem(DEX_KEY));
-          return Array.isArray(v) ? v : [];
-        } catch (e) { return []; }
-      }
-      function saveFound() {
-        try { localStorage.setItem(DEX_KEY, JSON.stringify(Array.from(state.found))); } catch (e) { }
-      }
-
-      // a portrait written without an extension is tried as png, webp, jpg (img_ files start with png, the rest with webp)
+      // a portrait written without an extension is tried as png, webp, jpg, jpeg
+      const EXTS = ["png", "webp", "jpg", "jpeg"];
       function portraitSrc(h) {
         if (/\.(png|webp|jpe?g)$/i.test(h.portrait)) return { src: h.portrait, rest: "" };
-        const order = h.portrait.indexOf("img_") >= 0 ? ["png", "webp", "jpg"] : ["webp", "png", "jpg"];
-        return { src: h.portrait + "." + order[0], rest: order.slice(1).join(",") };
+        return { src: h.portrait + "." + EXTS[0], rest: EXTS.slice(1).join(",") };
       }
       function pic(h) {
         const p = portraitSrc(h);
-        return '<span class="ini">' + h.ini + '</span><img src="' + p.src + '" data-base="' + h.portrait + '" data-try="' + p.rest + '" alt="">';
+        return '<span class="ini">' + h.ini + '</span><img src="' + p.src + '" data-base="' + h.portrait + '" data-try="' + p.rest + '" alt="" draggable="false">';
       }
-      const bg = (h) => "background:linear-gradient(160deg," + h.color + ",#0b0d12 85%)";
+      const bg = (h) => "background:linear-gradient(160deg," + h.color + ",color-mix(in srgb," + h.color + " 30%,#0b0d12) 90%)";
 
       /* ---------- pick screen ---------- */
       function renderRoster() {
         q(".game .pick .roster").innerHTML = HEROES.map((h) =>
-          '<button class="hero" data-id="' + h.id + '" style="border-color:' + h.color + '">' +
+          '<button class="hero" draggable="true" data-id="' + h.id + '" style="border-color:' + h.color + '">' +
           '<span class="pic" style="' + bg(h) + '">' + pic(h) + '<span class="tag"></span></span>' +
           '<span class="name">' + h.name + "</span>" +
           '<span class="stats"><span><b>STR</b>' + h.stats.str + "</span><span><b>ABL</b>" + h.stats.abl + "</span><span><b>DEF</b>" + h.stats.def + "</span><span><b>HP</b>" + h.stats.hp + "</span></span>" +
           "</button>").join("");
-        renderDex();
       }
 
-      // the team list starts locked. A team shows up here the first time you form it.
-      function renderDex() {
-        const n = SYNERGY.filter((s) => state.found.has(s.name)).length;
-        q(".game .pick .legend summary").textContent = "Team Dex · " + n + "/" + SYNERGY.length + " teams discovered";
-        q(".game .pick .legend ul").innerHTML = SYNERGY.map((s) => state.found.has(s.name)
-          ? '<li class="found"><b>' + s.name + "</b>: " + s.members.map((id) => BY[id].name).join(", ") + " · " +
-          Object.keys(s.boost).map((c) => c + " together " + pct(s.boost[c])).join(" · ") + "</li>"
-          : '<li class="locked">??? · Locked team</li>').join("");
-      }
-
-      function showToast(title, text) {
-        const t = q(".game .toast");
-        clearTimeout(state.toast);
-        t.hidden = true;
-        void t.offsetWidth;
-        t.innerHTML = "<b>" + title + "</b><span>" + text + "</span>";
-        t.hidden = false;
-        state.toast = setTimeout(() => { t.hidden = true; }, 3000);
-      }
-
-      function discover() {
-        const fresh = [];
-        ["a", "b"].forEach((t) => {
-          if (state.mode === "dual" && t === "b") return;
-          matchesOf(state.teams[t]).forEach((m) => {
-            if (!state.found.has(m.name)) { state.found.add(m.name); fresh.push(m); }
-          });
-        });
-        if (!fresh.length) return;
-        saveFound();
-        renderDex();
-        showToast("TEAM UNLOCKED", fresh.map((m) => m.name + " " + pct(m.boost)).join(" · "));
-      }
-
+      // team name and bonus only, for example: Avengers · +3% power
       function synBadge(s) {
         return s
-          ? '<span class="badge on">★ ' + s.name + " " + s.count + "/" + s.size + " · " + pct(s.boost) + " power</span>"
+          ? '<span class="badge on">★ ' + s.name + " · " + pct(s.boost) + " power</span>"
           : '<span class="badge off">No team bonus</span>';
       }
 
       function slotsHTML(t) {
-        const hidden = state.mode === "dual" && t === "b";
         let out = "";
         for (let i = 0; i < CFG.max; i++) {
           const h = state.teams[t][i];
           out += h
-            ? '<button class="slot full" data-team="' + t + '" data-id="' + h.id + '" style="border-color:' + h.color + '" title="Remove ' + h.name + '"><span class="pic" style="' + bg(h) + '">' + pic(h) + '</span><span class="name">' + h.name + '</span><span class="x">×</span></button>'
-            : '<div class="slot empty">' + (hidden ? "?" : "+") + "</div>";
+            ? '<button class="slot full" draggable="true" data-team="' + t + '" data-id="' + h.id + '" style="border-color:' + h.color + '" title="Remove ' + h.name + '"><span class="pic" style="' + bg(h) + '">' + pic(h) + '</span><span class="name">' + h.name + '</span><span class="x">×</span></button>'
+            : '<div class="slot empty">+</div>';
         }
         return out;
       }
@@ -2755,12 +2958,9 @@
       }
 
       function renderMini(ready) {
-        const dual = state.mode === "dual";
         q(".game .mini .grp.a").innerHTML = miniGroup("a");
-        q(".game .mini .grp.b").innerHTML = dual ? '<span class="note">Random enemies</span>' : miniGroup("b");
-        const go = q(".game .mini .go");
-        go.disabled = !ready;
-        go.textContent = dual ? "Start Run" : "Fight";
+        q(".game .mini .grp.b").innerHTML = miniGroup("b");
+        q(".game .mini .go").disabled = !ready;
       }
 
       // shown only while the real team box is scrolled up out of view and the game is still on screen
@@ -2782,46 +2982,64 @@
       }
 
       function renderPick() {
-        const dual = state.mode === "dual";
         const a = state.teams.a, b = state.teams.b;
         ["a", "b"].forEach((t) => {
           q(".game .pick .teams .team." + t + " .slots").innerHTML = slotsHTML(t);
-          q(".game .pick .teams .team." + t).classList.toggle("target", !dual && state.target === t || dual && t === "a");
+          q(".game .pick .teams .team." + t).classList.toggle("target", state.target === t);
         });
         q(".game .pick .teams .team.a .syn").innerHTML = synBadge(synergyOf(a));
-        q(".game .pick .teams .team.b .syn").innerHTML = dual ? '<span class="badge off">Random enemies, harder as you win</span>' : synBadge(synergyOf(b));
-        q(".game .pick .teams .team.b h2").textContent = dual ? "P2 · Random enemies" : "P2 · Opponent";
+        q(".game .pick .teams .team.b .syn").innerHTML = synBadge(synergyOf(b));
         qa(".game .pick .roster .hero").forEach((el) => {
           const h = BY[el.dataset.id];
           const inA = a.includes(h), inB = b.includes(h);
           const other = state.target === "a" ? inB : inA;
           el.classList.toggle("in-a", inA);
           el.classList.toggle("in-b", inB);
-          el.classList.toggle("taken", !dual && other);
+          el.classList.toggle("taken", other);
           el.querySelector(".tag").textContent = inA ? "P1" : inB ? "P2" : "";
         });
-        const ready = dual ? a.length > 0 : a.length > 0 && b.length > 0;
+        const ready = a.length > 0 && b.length > 0;
         const btn = q(".game .pick .teams .mid .fight");
         btn.disabled = !ready;
-        btn.textContent = dual ? "Start Run" : "Fight";
-        q(".game .pick .teams .mid .hint").textContent = ready ? "Ready!" : dual ? "Pick at least 1 hero" : "Pick at least 1 hero for each side";
+        q(".game .pick .teams .mid .hint").textContent = ready ? "Ready!" : "Pick at least 1 hero for each side";
         renderMini(ready);
-        discover();
       }
 
+      // click way: choose a team, then click heroes
       function pickHero(id) {
-        const h = BY[id], t = state.mode === "dual" ? "a" : state.target, o = t === "a" ? "b" : "a";
+        const h = BY[id], t = state.target, o = t === "a" ? "b" : "a";
         const team = state.teams[t];
         if (team.includes(h)) team.splice(team.indexOf(h), 1);
         else if (state.teams[o].includes(h)) return;
         else if (team.length < CFG.max) {
           team.push(h);
-          if (state.mode === "single" && t === "a" && team.length === CFG.max && !state.teams.b.length) state.target = "b";
+          if (t === "a" && team.length === CFG.max && !state.teams.b.length) state.target = "b";
         }
         renderPick();
       }
 
-      /* ---------- screens and modes ---------- */
+      // drag way: drop a hero on a team. A hero that is already on the other team moves over.
+      function dropHero(id, t) {
+        const h = BY[id], o = t === "a" ? "b" : "a";
+        const team = state.teams[t];
+        if (!h || team.includes(h)) return;
+        if (team.length >= CFG.max) return;
+        const oi = state.teams[o].indexOf(h);
+        if (oi >= 0) state.teams[o].splice(oi, 1);
+        team.push(h);
+        state.target = t;
+        renderPick();
+      }
+
+      function removeHero(id) {
+        ["a", "b"].forEach((t) => {
+          const i = state.teams[t].indexOf(BY[id]);
+          if (i >= 0) state.teams[t].splice(i, 1);
+        });
+        renderPick();
+      }
+
+      /* ---------- screens ---------- */
       // Swapping screens changes the page height (the pick screen is much taller than the battle). If the visitor is scrolled down,
       // the page would land on the next section, so bring the top of the new screen back into view. Raise SCROLL_GAP to the height of a fixed navbar if you have one.
       const SCROLL_GAP = 16;
@@ -2838,22 +3056,10 @@
       }
 
       function toPick() {
-        clearAuto();
         state.token++;
         state.fight = null;
-        state.cleared = 0;
-        state.match = 0;
         show("pick");
         renderPick();
-      }
-
-      function setMode(mode) {
-        state.mode = mode;
-        state.target = "a";
-        state.teams.b = [];
-        qa(".game .modes .mode").forEach((el) => el.classList.toggle("on", el.dataset.mode === mode));
-        q(".game .top .rule").textContent = RULES[mode];
-        toPick();
       }
 
       /* ---------- battle ---------- */
@@ -2868,47 +3074,20 @@
           '<span class="stamp">K.O.</span></div>';
       }
 
-      function infoLine() {
-        q(".game .battle .bar .info").textContent = state.mode === "dual"
-          ? "Run · Match " + state.match + (state.match <= RUN.length ? "/" + RUN.length : "") + " · " + levelOf(state.match).name + " · Cleared " + state.cleared + " · Best " + state.best
-          : "Single Match · P1 vs P2";
-      }
-
-      function clearAuto() {
-        clearInterval(state.timer);
-        state.timer = null;
-      }
-
-      function startBattle(ta, tb, boostB) {
-        clearAuto();
+      function startBattle(ta, tb) {
         const token = ++state.token;
         state.skip = false;
-        state.fight = { ta: ta, tb: tb, boostB: boostB || 0 };
-        const res = simulate(ta, tb, rnd, boostB || 0);
-        const lv = state.mode === "dual" ? levelOf(state.match) : null;
+        state.fight = { ta: ta, tb: tb };
+        const res = simulate(ta, tb, rnd);
         show("battle");
         q(".game .battle .arena .side.a").innerHTML = res.fa.map((f, i) => cardHTML(f, "a", i)).join("");
         q(".game .battle .arena .side.b").innerHTML = res.fb.map((f, i) => cardHTML(f, "b", i)).join("");
         q(".game .battle .synrow .sa").innerHTML = res.sa ? synBadge(res.sa) : "";
-        q(".game .battle .synrow .sb").innerHTML = (res.sb ? synBadge(res.sb) : "") + (lv && lv.boost > 0 ? ' <span class="badge on">' + lv.name + " " + pct(lv.boost) + " stats</span>" : "");
+        q(".game .battle .synrow .sb").innerHTML = res.sb ? synBadge(res.sb) : "";
         q(".game .battle .arena .center .log").textContent = "";
         q(".game .battle .result").hidden = true;
-        q(".game .toast").hidden = true;
-        q(".game .battle .bar .speed [data-auto]").hidden = state.mode !== "dual";
-        infoLine();
-        play(res, token, lv);
-      }
-
-      function startRun() {
-        state.cleared = 0;
-        state.match = 0;
-        nextMatch();
-      }
-
-      function nextMatch() {
-        state.match++;
-        const e = enemyFor(state.match, state.teams.a, rnd);
-        startBattle(state.teams.a, e.team, e.boost);
+        q(".game .battle .bar .info").textContent = "P1 vs P2";
+        play(res, token);
       }
 
       const sleep = (ms) => (state.skip ? Promise.resolve() : new Promise((r) => setTimeout(r, ms / state.speed)));
@@ -2953,10 +3132,10 @@
       }
 
       // big splash at the start of every fight
-      async function intro(lv) {
+      async function intro() {
         const el = q(".game .battle .intro");
-        el.innerHTML = lv ? (lv.boss ? "FINAL BOSS" : "MATCH " + state.match) + "<small>" + (lv.boss ? "Legendary" : lv.name) + "</small>" : "FIGHT!";
-        el.style.color = lv ? LEVEL_COLORS[lv.name] : "#ffd23f";
+        el.textContent = "FIGHT!";
+        el.style.color = "#ffd23f";
         el.hidden = false;
         el.style.animation = "none";
         void el.offsetWidth;
@@ -2965,10 +3144,10 @@
         el.hidden = true;
       }
 
-      async function play(res, token, lv) {
+      async function play(res, token) {
         const log = q(".game .battle .arena .center .log");
         const ca = qa(".game .battle .arena .side.a .card"), cb = qa(".game .battle .arena .side.b .card");
-        await intro(lv);
+        await intro();
         for (const d of res.duels) {
           if (token !== state.token) return;
           const fa = res.fa[d.a], fb = res.fb[d.b];
@@ -3021,69 +3200,22 @@
       }
 
       function showResult(res) {
-        const dual = state.mode === "dual";
         const aWon = res.winner === "a";
         const box = q(".game .battle .result");
-        const champion = dual && aWon && state.match === RUN.length;
-        let banner, sub, cls = "", bannerCls = "", note = "", actions;
-        if (dual) {
-          cls = aWon ? "win" : "lose";
-          if (aWon) {
-            state.cleared++;
-            if (state.cleared > state.best) { state.best = state.cleared; saveBest(); }
-          }
-          if (champion) {
-            banner = "CHAMPION!";
-            sub = "You cleared all " + RUN.length + " matches! Best: " + state.best;
-            actions = '<button class="main" data-act="next">Keep going (endless)</button><button data-act="quit">Finish run</button>';
-          } else if (aWon) {
-            banner = "VICTORY!";
-            sub = "Match " + state.match + " cleared · Next up: " + levelOf(state.match + 1).name + " · Best: " + state.best;
-            if (state.auto) note = '<p class="sub next"></p>';
-            actions = '<button class="main" data-act="next">Next match</button><button data-act="quit">End run</button>';
-          } else {
-            banner = "DEFEAT";
-            sub = "Run over. You won " + state.cleared + " match" + (state.cleared === 1 ? "" : "es") + " in a row. Best: " + state.best;
-            actions = '<button class="main" data-act="quit">Start again</button>';
-          }
-        } else {
-          bannerCls = res.winner;
-          banner = (aWon ? "P1" : "P2") + " WINS!";
-          sub = (aWon ? "P1 team" : "P2 team") + " is the last one standing.";
-          actions = '<button class="main" data-act="rematch">Rematch</button><button data-act="quit">Change teams</button>';
-        }
         const rows = res.duels.map((d) => {
           const w = d.winner === "a" ? res.fa[d.a] : res.fb[d.b];
           const l = d.winner === "a" ? res.fb[d.b] : res.fa[d.a];
           return "<li><b>" + w.hero.name + "</b> beat " + l.hero.name + " with " + d.winnerHp + "% HP left</li>";
         }).join("");
-        box.className = "result " + cls;
-        box.innerHTML = '<div class="banner ' + bannerCls + '">' + banner + '</div><p class="sub">' + sub + "</p>" + note + "<ul>" + rows + '</ul><div class="actions">' + actions + "</div>";
+        box.className = "result";
+        box.innerHTML = '<div class="banner ' + res.winner + '">' + (aWon ? "P1" : "P2") + ' WINS!</div><p class="sub">' + (aWon ? "P1 team" : "P2 team") + " is the last one standing.</p><ul>" + rows +
+          '</ul><div class="actions"><button class="main" data-act="rematch">Rematch</button><button data-act="quit">Change teams</button></div>';
         box.hidden = false;
-        if (!dual || aWon) confetti(box);
-        if (dual && aWon && !champion && state.auto) autoNext();
-        infoLine();
+        confetti(box);
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
-      function autoNext() {
-        const note = q(".game .battle .result .next");
-        const end = Date.now() + AUTO_GAP;
-        const tick = () => {
-          const left = end - Date.now();
-          if (left <= 0) nextMatch();
-          else note.textContent = "Next match in " + Math.ceil(left / 1000) + "…";
-        };
-        tick();
-        state.timer = setInterval(tick, 200);
-      }
-
       /* ---------- events ---------- */
-      q(".game .modes").addEventListener("click", (e) => {
-        const b = e.target.closest(".mode");
-        if (b && b.dataset.mode !== state.mode) setMode(b.dataset.mode);
-      });
-
       q(".game .pick .roster").addEventListener("click", (e) => {
         const b = e.target.closest(".hero");
         if (b) pickHero(b.dataset.id);
@@ -3092,29 +3224,68 @@
       q(".game .pick .teams").addEventListener("click", (e) => {
         const slot = e.target.closest(".slot.full");
         if (slot) {
-          const t = state.teams[slot.dataset.team];
-          t.splice(t.indexOf(BY[slot.dataset.id]), 1);
-          renderPick();
+          removeHero(slot.dataset.id);
           return;
         }
         const team = e.target.closest(".team");
-        if (team && state.mode === "single") {
+        if (team) {
           state.target = team.dataset.team;
           renderPick();
         }
       });
 
+      // drag and drop (heroes from the roster or from a slot onto a team; a slot hero dropped on the roster is removed)
+      const game = q(".game");
+      game.addEventListener("dragstart", (e) => {
+        const el = e.target.closest ? e.target.closest(".hero, .slot.full") : null;
+        if (!el) return;
+        state.drag = { id: el.dataset.id, fromSlot: el.classList.contains("slot") };
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", el.dataset.id); } catch (err) { }
+        el.classList.add("dragging");
+      });
+      game.addEventListener("dragend", () => {
+        state.drag = null;
+        qa(".game .dragging, .game .over").forEach((el) => el.classList.remove("dragging", "over"));
+      });
+      game.addEventListener("dragover", (e) => {
+        if (!state.drag) return;
+        const team = e.target.closest(".pick .team");
+        const roster = state.drag.fromSlot && e.target.closest(".pick .roster");
+        if (!team && !roster) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        qa(".game .over").forEach((el) => { if (el !== (team || roster)) el.classList.remove("over"); });
+        (team || roster).classList.add("over");
+      });
+      game.addEventListener("dragleave", (e) => {
+        const el = e.target.closest ? e.target.closest(".pick .team, .pick .roster") : null;
+        if (el && !el.contains(e.relatedTarget)) el.classList.remove("over");
+      });
+      game.addEventListener("drop", (e) => {
+        if (!state.drag) return;
+        const team = e.target.closest(".pick .team");
+        const roster = e.target.closest(".pick .roster");
+        const id = state.drag.id, fromSlot = state.drag.fromSlot;
+        if (team) {
+          e.preventDefault();
+          dropHero(id, team.dataset.team);
+        } else if (roster && fromSlot) {
+          e.preventDefault();
+          removeHero(id);
+        }
+        state.drag = null;
+        qa(".game .dragging, .game .over").forEach((el) => el.classList.remove("dragging", "over"));
+      });
+
       q(".game .pick .teams .mid .fight").addEventListener("click", () => {
-        if (state.mode === "dual") startRun();
-        else startBattle(state.teams.a, state.teams.b, 0);
+        startBattle(state.teams.a, state.teams.b);
       });
 
       q(".game .mini").addEventListener("click", (e) => {
         const thumb = e.target.closest(".thumb");
         if (thumb) {
-          const t = state.teams[thumb.dataset.team];
-          t.splice(t.indexOf(BY[thumb.dataset.id]), 1);
-          renderPick();
+          removeHero(thumb.dataset.id);
         } else if (e.target.closest(".go") && !e.target.closest(".go").disabled) {
           q(".game .pick .teams .mid .fight").click();
         }
@@ -3124,16 +3295,6 @@
         const b = e.target.closest("button");
         if (!b) return;
         if (b.hasAttribute("data-skip")) { state.skip = true; return; }
-        if (b.hasAttribute("data-auto")) {
-          state.auto = !state.auto;
-          b.classList.toggle("on", state.auto);
-          if (!state.auto) {
-            clearAuto();
-            const note = q(".game .battle .result .next");
-            if (note) note.remove();
-          }
-          return;
-        }
         state.speed = Number(b.dataset.speed);
         qa(".game .battle .bar .speed button[data-speed]").forEach((el) => el.classList.toggle("on", el === b));
       });
@@ -3141,17 +3302,16 @@
       q(".game .battle .result").addEventListener("click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
-        if (b.dataset.act === "rematch") startBattle(state.fight.ta, state.fight.tb, state.fight.boostB);
-        else if (b.dataset.act === "next") nextMatch();
+        if (b.dataset.act === "rematch") startBattle(state.fight.ta, state.fight.tb);
         else toPick();
       });
 
       // image events do not bubble, so listen in the capture phase on the section
-      q(".game").addEventListener("load", (e) => {
+      game.addEventListener("load", (e) => {
         const s = e.target.tagName === "IMG" ? e.target.previousElementSibling : null;
         if (s && s.classList.contains("ini")) s.remove();
       }, true);
-      q(".game").addEventListener("error", (e) => {
+      game.addEventListener("error", (e) => {
         const img = e.target;
         if (img.tagName !== "IMG") return;
         const rest = img.dataset.try ? img.dataset.try.split(",") : [];
@@ -3172,7 +3332,7 @@
       window.addEventListener("resize", onScroll);
 
       renderRoster();
-      setMode("single");
+      toPick();
     })();
   }
 
@@ -3180,240 +3340,329 @@
   // Remarkable Section
   // ---------------------------------------------------------------------------
   {
-    whenNear(document.querySelector("#cardsContainer"), async () => {
-      const memories = [
+  (() => {
+    const MEMORIES = [
         {
-          id: 1,
-          title: "Eng. Hamed Fadel",
-          image:
-            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnV6eWt1ZndmbWlhdjJxaGU3ZjlzcXV4MmR6MDZmN2w4bG1wb3p0MSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ui0Qh8Gqz8j1LQ67YS/giphy.gif",
-          text: "Mr. Hamed Fadel, I honestly cannot say anything other than thank you. Thank you so much for everything you gave us — for all the effort, time, knowledge, and dedication you put into teaching us. Thank you for bringing my passion for mathematics back. You showed me that math is not just about numbers, equations, and problems that you have to memorize certain steps to solve. You taught me that mathematics is about logic, thinking, problem-solving, paying attention to details, and truly understanding what is in front of you. You taught us that it is not just about passing an exam, but about learning how to approach any problem in life in a logical way. You were never just a teacher who explained math to us. You were like a father and a mentor to all of us. You believed in us, made us believe that we were special, and always gave us the feeling that we could become something great in the future. Insha'Allah, we will never let you down. The news of your passing was a shock to all of us. I am truly sorry that I could not attend your funeral, but my respect for everything you gave us and my sadness over losing you are greater than anything that could make me forget what you meant to us. All I can sincerely say is: may Allah have mercy on you, forgive you, and reward you for every bit of knowledge and goodness you gave us. May everything you taught us continue to be a source of good deeds for you, even after you are gone",
+            "id": 1,
+            "title": "Eng. Hamed Fadel",
+            "role": "",
+            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnV6eWt1ZndmbWlhdjJxaGU3ZjlzcXV4MmR6MDZmN2w4bG1wb3p0MSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ui0Qh8Gqz8j1LQ67YS/giphy.gif",
+            "text": "Mr. Hamed Fadel, I honestly cannot say anything other than thank you. Thank you so much for everything you gave us — for all the effort, time, knowledge, and dedication you put into teaching us. Thank you for bringing my passion for mathematics back. You showed me that math is not just about numbers, equations, and problems that you have to memorize certain steps to solve. You taught me that mathematics is about logic, thinking, problem-solving, paying attention to details, and truly understanding what is in front of you. You taught us that it is not just about passing an exam, but about learning how to approach any problem in life in a logical way. You were never just a teacher who explained math to us. You were like a father and a mentor to all of us. You believed in us, made us believe that we were special, and always gave us the feeling that we could become something great in the future. Insha'Allah, we will never let you down. The news of your passing was a shock to all of us. I am truly sorry that I could not attend your funeral, but my respect for everything you gave us and my sadness over losing you are greater than anything that could make me forget what you meant to us. All I can sincerely say is: may Allah have mercy on you, forgive you, and reward you for every bit of knowledge and goodness you gave us. May everything you taught us continue to be a source of good deeds for you, even after you are gone"
         },
         {
-          id: 2,
-          title: "Eng. Mahmoud Farag",
-          image:
-            "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExazJhN2lxYjdjdzluMHh3Y2d2aGx5aGdoeWp6amd0enM1NjA5Y2MybiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7xkxbhryQO7hm/giphy.gif",
-          text: "I had always wanted to try learning AI, so I decided to apply for an NTI x Huawei course that lasted for a month, hoping that I could at least understand the basics or maybe even build a model. I was honestly surprised when I found out that Eng. Mahmoud was going to be our instructor. What an amazing coincidence — having one of the most talented and knowledgeable AI experts in Egypt as your instructor is something I truly did not expect. In less than a month, I was able to build my first AI model and, more importantly, understand the fundamentals of ML and DL and what AI actually means and how the field works. That month made the path ahead much clearer and made it much easier for me to continue learning and exploring areas like CV, NLP, and RAG. Even now, I feel that this experience helped me understand nearly 60% of the AI field and played a huge role in shaping where I am today in this field. I am genuinely grateful for everything you taught me and for the impact you had on my journey in AI",
-        },  
-        {
-          id: 4,
-          title: "Eng. Esraa Eleraky",
-          image:
-            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h2ZjcxaGdheDg2aHNsbWcxZGU2aTAxNWxmY3Q4MTdiZmNsbWYyYyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fox4oWLsNMKD3QubO3/giphy.gif",
-          text: "Thank you for everything you gave us and taught us in the field of Data Analysis",
+            "id": 2,
+            "title": "Eng. Mahmoud Farag",
+            "role": "AI course · NTI x Huawei",
+            "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExazJhN2lxYjdjdzluMHh3Y2d2aGx5aGdoeWp6amd0enM1NjA5Y2MybiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7xkxbhryQO7hm/giphy.gif",
+            "text": "I had always wanted to try learning AI, so I decided to apply for an NTI x Huawei course that lasted for a month, hoping that I could at least understand the basics or maybe even build a model. I was honestly surprised when I found out that Eng. Mahmoud was going to be our instructor. What an amazing coincidence — having one of the most talented and knowledgeable AI experts in Egypt as your instructor is something I truly did not expect. In less than a month, I was able to build my first AI model and, more importantly, understand the fundamentals of ML and DL and what AI actually means and how the field works. That month made the path ahead much clearer and made it much easier for me to continue learning and exploring areas like CV, NLP, and RAG. Even now, I feel that this experience helped me understand nearly 60% of the AI field and played a huge role in shaping where I am today in this field. I am genuinely grateful for everything you taught me and for the impact you had on my journey in AI"
         },
         {
-          id: 5,
-          title: "Ms. Nahla Fayyad",
-          image:
-            "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTR0MzRjNmxjNmQ2bmU2Z2h6eG5nd25qM3dnaGhkYzZqdnBiNHpoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/1PB2ZpDj3CwPtaUW1l/giphy.gif",
-          text: "There is honestly no single description that could fully capture the kind of person you are. You are a lawyer, a creative artist, a voice actress, a legal affairs manager for several companies, and a soft-skills lecturer. But beyond all of these titles, you are an intelligent, kind, friendly, ambitious, cheerful, passionate, and genuinely helpful person. You are the kind of person people simply want to talk to. You never hesitate to offer help when someone needs it, and it is easy to understand why everyone seems to love you, because you truly care about the people around you. Four sessions were enough for me to realize that you are the kind of person I wish I had known much earlier. Even though the time was short, the impression you left was much bigger than the number of sessions we had. I know that some problems happened with some people, and they were things none of us wanted to happen. On behalf of all of us, I would like to sincerely apologize that this period was not the way you hoped or wished it would be. I truly hope you find your passion again in everything you love, and that you achieve even greater success in everything you pursue. I hope you accomplish your dreams and continue being the amazing person you are. Thank you for everything you gave us, and I genuinely wish you nothing but the best in whatever comes next.",
+            "id": 4,
+            "title": "Eng. Esraa Eleraky",
+            "role": "Data Analysis",
+            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h2ZjcxaGdheDg2aHNsbWcxZGU2aTAxNWxmY3Q4MTdiZmNsbWYyYyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fox4oWLsNMKD3QubO3/giphy.gif",
+            "text": "Thank you for everything you gave us and taught us in the field of Data Analysis"
         },
         {
-          id: 6,
-          title: "Eng. Basma Abdel Halim",
-          image:
-            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2R5eXA0aXAzZHl4eDkxdjFnbmFqYmp0Z2wyYXllamg2cTVwdHdrMSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NSRPQHOnHwV7M8siam/giphy.gif",
-          text: "Over the scholarship of six months, I completed my journey of learning MERN Stack Development and built more than five projects, including a graduation project that won the award for Best Web Project across the entire scholarship program, along with financial rewards and official certificates from the Ministry. None of this would have been possible without Allah’s grace first, and then your effort, guidance, teaching, and dedication throughout this journey, Eng. Basma. Thank you so much for everything you taught us, for your support, and for all the effort you put into helping us reach this point. I truly appreciate everything you did for us, and I will always be grateful for the role you played in my journey.",
+            "id": 5,
+            "title": "Ms. Nahla Fayyad",
+            "role": "Soft-skills lecturer",
+            "image": "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTR0MzRjNmxjNmQ2bmU2Z2h6eG5nd25qM3dnaGhkYzZqdnBiNHpoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/1PB2ZpDj3CwPtaUW1l/giphy.gif",
+            "text": "There is honestly no single description that could fully capture the kind of person you are. You are a lawyer, a creative artist, a voice actress, a legal affairs manager for several companies, and a soft-skills lecturer. But beyond all of these titles, you are an intelligent, kind, friendly, ambitious, cheerful, passionate, and genuinely helpful person. You are the kind of person people simply want to talk to. You never hesitate to offer help when someone needs it, and it is easy to understand why everyone seems to love you, because you truly care about the people around you. Four sessions were enough for me to realize that you are the kind of person I wish I had known much earlier. Even though the time was short, the impression you left was much bigger than the number of sessions we had. I know that some problems happened with some people, and they were things none of us wanted to happen. On behalf of all of us, I would like to sincerely apologize that this period was not the way you hoped or wished it would be. I truly hope you find your passion again in everything you love, and that you achieve even greater success in everything you pursue. I hope you accomplish your dreams and continue being the amazing person you are. Thank you for everything you gave us, and I genuinely wish you nothing but the best in whatever comes next."
         },
         {
-          id: 7,
-          title: "Eng. George Samuel",
-          image:
-            "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzFoOGEwbjVicmJoc3N4dW5jeHFwZjBjaHdzanptdWJ2MzRsYWk5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RSnbPf5osSUKMdzwog/giphy.gif",
-          text: "I have always believed that truly great people are not only good at what they do, but also try to share what they have learned so others can benefit from it. They are willing to invest their time and effort into making sure they provide the best they can. People like that are not easy to come across, and you do not always get the chance to meet or work with them. I consider myself lucky to have met and learned from someone who deserves much more than just a simple “thank you” for everything he has done. Eng. George, it was truly an honor to learn from you and to have the chance to work with such an amazing and dedicated person. Thank you for everything you provided for us throughout the six-month AI scholarship, from organizing and preparing the data all the way to understanding how to build a model that solves a problem in the best possible way. Your effort, dedication, and knowledge made a real difference in my learning journey, and I am genuinely grateful for everything you taught us.",
+            "id": 6,
+            "title": "Eng. Basma Abdel Halim",
+            "role": "MERN Stack",
+            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2R5eXA0aXAzZHl4eDkxdjFnbmFqYmp0Z2wyYXllamg2cTVwdHdrMSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NSRPQHOnHwV7M8siam/giphy.gif",
+            "text": "Over the scholarship of six months, I completed my journey of learning MERN Stack Development and built more than five projects, including a graduation project that won the award for Best Web Project across the entire scholarship program, along with financial rewards and official certificates from the Ministry. None of this would have been possible without Allah’s grace first, and then your effort, guidance, teaching, and dedication throughout this journey, Eng. Basma. Thank you so much for everything you taught us, for your support, and for all the effort you put into helping us reach this point. I truly appreciate everything you did for us, and I will always be grateful for the role you played in my journey."
         },
         {
-          id: 8,
-          title: "Prof. Mohamed Zorkany",
-          image:
-            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGppOHI5OTV5eTgybzl1dmt2bnhkZHl6a3J2N2o5cXh6NTlicWJyNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/9xqCs4DOwsmILm7Ohx/giphy.gif",
-          text: "It is definitely possible to walk your path alone in pursuit of what you want to achieve, but having someone to guide and support you can not only help you reach your destination faster, but can also help you go much further than you ever could have on your own. That is exactly what I can say to express my respect and gratitude to Professor Mohamed Zorkany. Those 60 hours were truly intense and exhausting, but at the same time, they were incredibly valuable and rewarding, especially in the fields of Computer Vision and Natural Language Processing. Thank you for your time, effort, knowledge, and guidance. I genuinely hope I get the opportunity to learn from you again someday.",
+            "id": 7,
+            "title": "Eng. George Samuel",
+            "role": "",
+            "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzFoOGEwbjVicmJoc3N4dW5jeHFwZjBjaHdzanptdWJ2MzRsYWk5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RSnbPf5osSUKMdzwog/giphy.gif",
+            "text": "I have always believed that truly great people are not only good at what they do, but also try to share what they have learned so others can benefit from it. They are willing to invest their time and effort into making sure they provide the best they can. People like that are not easy to come across, and you do not always get the chance to meet or work with them. I consider myself lucky to have met and learned from someone who deserves much more than just a simple “thank you” for everything he has done. Eng. George, it was truly an honor to learn from you and to have the chance to work with such an amazing and dedicated person. Thank you for everything you provided for us throughout the six-month AI scholarship, from organizing and preparing the data all the way to understanding how to build a model that solves a problem in the best possible way. Your effort, dedication, and knowledge made a real difference in my learning journey, and I am genuinely grateful for everything you taught us."
         },
         {
-          id: 9,
-          title: "Instructor Seddiqa Abouelela",
-          image:
-            "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaTBxc3h5N2M4c25zemlyNHA2d3E2bzU5enZyOTA0bDVnM2tldzZyMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Cmr1OMJ2FN0B2/giphy.gif",
-          text: "Thanks",
+            "id": 8,
+            "title": "Prof. Mohamed Zorkany",
+            "role": "",
+            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGppOHI5OTV5eTgybzl1dmt2bnhkZHl6a3J2N2o5cXh6NTlicWJyNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/9xqCs4DOwsmILm7Ohx/giphy.gif",
+            "text": "It is definitely possible to walk your path alone in pursuit of what you want to achieve, but having someone to guide and support you can not only help you reach your destination faster, but can also help you go much further than you ever could have on your own. That is exactly what I can say to express my respect and gratitude to Professor Mohamed Zorkany. Those 60 hours were truly intense and exhausting, but at the same time, they were incredibly valuable and rewarding, especially in the fields of Computer Vision and Natural Language Processing. Thank you for your time, effort, knowledge, and guidance. I genuinely hope I get the opportunity to learn from you again someday."
         },
-      ];
-
-      const container = document.getElementById("cardsContainer");
-
-      const COLS = 3;
-      const CARD_SIZE = 300;
-      const GAP = 20;
-      const MIN_CARD_SIZE = 200;
-      const MAX_CARD_SIZE = 400;
-      const PIN_ICON =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';
-
-      let drag = null;
-      let resize = null;
-
-      // ---- drag (mouse, touch and pen) ----
-      const startDrag = (e) => {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        const card = e.currentTarget;
-        card.setPointerCapture(e.pointerId);
-        drag = {
-          card,
-          startX: e.clientX,
-          startY: e.clientY,
-          cardX: parseInt(card.style.left) || 0,
-          cardY: parseInt(card.style.top) || 0,
-          threshold: e.pointerType === "touch" ? 10 : 5,
-          moved: false,
-        };
-      };
-
-      const moveDrag = (e) => {
-        if (!drag) return;
-        const dx = e.clientX - drag.startX;
-        const dy = e.clientY - drag.startY;
-        if (!drag.moved) {
-          if (Math.hypot(dx, dy) <= drag.threshold) return;
-          drag.moved = true;
-          drag.card.classList.add("dragging");
+        {
+            "id": 9,
+            "title": "Instructor Seddiqa Abouelela",
+            "role": "",
+            "image": "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaTBxc3h5N2M4c25zemlyNHA2d3E2bzU5enZyOTA0bDVnM2tldzZyMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Cmr1OMJ2FN0B2/giphy.gif",
+            "text": "Thanks"
         }
-        const rect = container.getBoundingClientRect();
-        drag.card.style.left = `${clamp(drag.cardX + dx, 0, rect.width - drag.card.offsetWidth)}px`;
-        drag.card.style.top = `${clamp(drag.cardY + dy, 0, rect.height - drag.card.offsetHeight)}px`;
-      };
+    ];
 
-      const endDrag = () => {
-        if (!drag) return;
-        const { card, moved } = drag;
-        drag = null;
+    const MAGNETS = ["#ff6b6b", "#ffd84d", "#8cbcff", "#a9e76c", "#ff9fca", "#b99cff", "#ff9d57", "#7cf7ff"];
+    const TILTS = [-3, 2, -2, 3, -1.5, 2.5, -2.5, 1.5];
 
-        if (!moved) {
-          // a click, not a drag: flip this card and turn the others back over
-          document.querySelectorAll(".remark-card.flipped").forEach((other) => {
-            if (other !== card) other.classList.remove("flipped");
-          });
-          card.classList.toggle("flipped");
-          return;
+    const BASE_W = 270; // card size at scale 1 (a polaroid: 270 x 330)
+    const BASE_H = 330;
+    const GAP = 36;
+    const MAX_COLS = 4;
+    const MIN_SCALE = 0.75;
+    const MAX_SCALE = 1.4;
+    const READ_MAX_W = 520; // size of a card opened for reading
+    const READ_MAX_H = 640;
+    const READ_MIN_H = 320;
+    const NOTE_PAD_X = 42 + 26 + 6; // left + right padding of the note, plus its scrollbar
+    const NOTE_PAD_Y = 30 + 22 + 62; // top + bottom padding, plus the name line
+
+    const container = document.getElementById("cardsContainer");
+    if (!container) return;
+
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    let cards = []; // { el, mem, scale, flipped, ... }
+    let zTop = 10;
+    let drag = null;
+    let resize = null;
+
+    const fontFor = (len) => (len <= 120 ? 26 : len <= 400 ? 21 : len <= 800 ? 19 : 17);
+
+    const setSize = (c, w, h) => {
+      c.el.style.width = `${w}px`;
+      c.el.style.height = `${h}px`;
+      c.el.style.setProperty("--w", `${w}px`);
+      c.el.style.setProperty("--h", `${h}px`);
+    };
+
+    const place = (c, x, y) => {
+      c.el.style.left = `${x}px`;
+      c.el.style.top = `${y}px`;
+    };
+
+    const pos = (c) => ({ x: parseFloat(c.el.style.left) || 0, y: parseFloat(c.el.style.top) || 0 });
+
+    const keepInside = (c, w, h) => {
+      const p = pos(c);
+      place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
+    };
+
+    const measurer = document.createElement("div");
+    measurer.className = "rm-measure";
+    container.appendChild(measurer);
+
+    const readSize = (c) => {
+      const w = Math.min(READ_MAX_W, container.clientWidth - 24);
+      const font = fontFor(c.mem.text.length);
+      measurer.style.width = `${w - NOTE_PAD_X}px`;
+      measurer.style.fontSize = `${font}px`;
+      measurer.textContent = c.mem.text;
+      const need = measurer.offsetHeight + NOTE_PAD_Y;
+      const h = clamp(need, READ_MIN_H, Math.min(READ_MAX_H, container.clientHeight - 24));
+      return { w, h, font };
+    };
+
+    const updateMore = (c) => {
+      const note = c.el.querySelector(".rm-note");
+      const wrap = c.el.querySelector(".rm-scroll");
+      wrap.classList.toggle("has-more", note.scrollTop + note.clientHeight < note.scrollHeight - 4);
+    };
+
+    const open = (c) => {
+      cards.forEach((o) => o !== c && o.flipped && close(o));
+      const { w, h, font } = readSize(c);
+      c.el.style.setProperty("--read-font", `${font}px`);
+      c.flipped = true;
+      c.el.classList.add("flipped");
+      c.el.setAttribute("aria-expanded", "true");
+      c.el.style.zIndex = ++zTop;
+      const p = pos(c);
+      c.home = { x: p.x, y: p.y }; // remember where it was, close() puts it back here
+      place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
+      setSize(c, w, h);
+      setTimeout(() => updateMore(c), 480);
+    };
+
+    function close(c) {
+      c.flipped = false;
+      c.el.classList.remove("flipped");
+      c.el.setAttribute("aria-expanded", "false");
+      const w = BASE_W * c.scale;
+      const h = BASE_H * c.scale;
+      setSize(c, w, h);
+      if (c.home) {
+        place(c, c.home.x, c.home.y);
+        c.home = null;
+      }
+      keepInside(c, w, h);
+    }
+
+    const startDrag = (e) => {
+      if (e.button !== 0) return;
+      const c = cards.find((k) => k.el === e.currentTarget);
+      e.preventDefault();
+      c.el.setPointerCapture(e.pointerId);
+      c.el.style.zIndex = ++zTop;
+      const p = pos(c);
+      drag = { c, sx: e.clientX, sy: e.clientY, x: p.x, y: p.y, moved: false, t: e.pointerType === "touch" ? 10 : 5 };
+    };
+
+    const moveDrag = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.sx;
+      const dy = e.clientY - drag.sy;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) <= drag.t) return;
+        drag.moved = true;
+        drag.c.el.classList.add("dragging");
         }
+      const el = drag.c.el;
+      place(drag.c, clamp(drag.x + dx, 0, container.clientWidth - el.offsetWidth), clamp(drag.y + dy, 0, container.clientHeight - el.offsetHeight));
+    };
 
-        card.classList.remove("dragging");
-        card.style.transition = "transform 0.2s ease";
-        setTimeout(() => (card.style.transition = ""), 200);
-      };
+    const endDrag = (e) => {
+      if (!drag) return;
+      const { c, moved } = drag;
+      drag = null;
+      c.el.classList.remove("dragging");
+      if (!moved && !c.flipped && !e.target.closest(".rm-resize")) open(c);
+    };
 
-      // ---- resize: drag the corner handle, square ratio, clamped to min/max ----
-      const startResize = (e) => {
-        e.preventDefault();
+    const startResize = (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const c = cards.find((k) => k.el === e.currentTarget.closest(".rm-card"));
+      e.currentTarget.setPointerCapture(e.pointerId);
+      c.el.classList.add("resizing");
+      c.el.style.zIndex = ++zTop;
+      resize = { c, sx: e.clientX, sy: e.clientY, scale: c.scale };
+    };
+
+    const moveResize = (e) => {
+      if (!resize) return;
+      const c = resize.c;
+      const ds = ((e.clientX - resize.sx) * BASE_W + (e.clientY - resize.sy) * BASE_H) / (BASE_W * BASE_W + BASE_H * BASE_H);
+      const s = clamp(resize.scale + ds, MIN_SCALE, MAX_SCALE);
+      c.scale = s;
+      setSize(c, BASE_W * s, BASE_H * s);
+      keepInside(c, BASE_W * s, BASE_H * s); // only moves the card when it would leave the board
+    };
+
+    const endResize = () => {
+      if (!resize) return;
+      resize.c.el.classList.remove("resizing");
+      resize = null;
+    };
+
+    const build = (mem, i) => {
+      const el = document.createElement("div");
+      el.className = "rm-card";
+      el.id = `card-${mem.id}`;
+      el.tabIndex = 0;
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-expanded", "false");
+      el.setAttribute("aria-label", `${mem.title}. Press Enter to read the message.`);
+      el.style.setProperty("--mag", MAGNETS[i % MAGNETS.length]);
+      el.style.setProperty("--tilt", `${TILTS[i % TILTS.length]}deg`);
+
+      el.innerHTML = `
+        <span class="rm-magnet"></span>
+        <div class="rm-inner">
+          <div class="rm-face rm-front">
+            <div class="rm-photo"><img src="${esc(mem.image)}" alt="${esc(mem.title)}" draggable="false"></div>
+            <div class="rm-caption"><b>${esc(mem.title)}</b>${mem.role ? `<small>${esc(mem.role)}</small>` : ""}</div>
+            <span class="rm-resize" aria-hidden="true"></span>
+          </div>
+          <div class="rm-face rm-back">
+            <button class="rm-close" type="button" aria-label="Close message">&#10005;</button>
+            <h4>${esc(mem.title)}${mem.role ? `<small>${esc(mem.role)}</small>` : ""}</h4>
+            <div class="rm-scroll"><div class="rm-note" tabindex="-1"><p>${esc(mem.text)}</p></div></div>
+          </div>
+        </div>`;
+
+      const c = { el, mem, scale: 1, flipped: false };
+
+      el.addEventListener("pointerdown", startDrag);
+      el.addEventListener("pointermove", moveDrag);
+      el.addEventListener("pointerup", endDrag);
+      el.addEventListener("pointercancel", endDrag);
+      el.addEventListener("keydown", (e) => {
+        if (e.target !== el) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          c.flipped ? close(c) : open(c);
+        }
+      });
+
+      const handle = el.querySelector(".rm-resize");
+      handle.addEventListener("pointerdown", startResize);
+      handle.addEventListener("pointermove", moveResize);
+      handle.addEventListener("pointerup", endResize);
+      handle.addEventListener("pointercancel", endResize);
+
+      const closeBtn = el.querySelector(".rm-close");
+      closeBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      closeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const card = e.currentTarget.closest(".remark-card");
-        e.currentTarget.setPointerCapture(e.pointerId);
-        resize = {
-          card,
-          startX: e.clientX,
-          startY: e.clientY,
-          startSize: card.offsetWidth,
-        };
-        card.classList.add("resizing");
-      };
-
-      const moveResize = (e) => {
-        if (!resize) return;
-        const delta =
-          (e.clientX - resize.startX + (e.clientY - resize.startY)) / 2;
-        const size = clamp(
-          resize.startSize + delta,
-          MIN_CARD_SIZE,
-          MAX_CARD_SIZE,
-        );
-        resize.card.style.width = `${size}px`;
-        resize.card.style.height = `${size}px`;
-      };
-
-      const endResize = () => {
-        if (!resize) return;
-        resize.card.classList.remove("resizing");
-        resize = null;
-      };
-
-      const createCard = (memory, posX, posY) => {
-        const card = document.createElement("div");
-        card.className = "remark-card";
-        card.id = `card-${memory.id}`;
-        card.style.left = `${posX}px`;
-        card.style.top = `${posY}px`;
-
-        card.innerHTML = `
-        <div class="pin-indicator">${PIN_ICON}</div>
-        <div class="resize-handle"></div>
-        <div class="remark-card-front">
-          <div class="card_image">
-            <img src="${memory.image}" alt="${memory.title}">
-          </div>
-          <div class="card_title title-white">
-            <p>${memory.title}</p>
-          </div>
-        </div>
-        <div class="remark-card-back">
-          <div class="memory-text">
-            <p>${memory.text}</p>
-          </div>
-        </div>
-      `;
-
-        card.addEventListener("pointerdown", startDrag);
-        card.addEventListener("pointermove", moveDrag);
-        card.addEventListener("pointerup", endDrag);
-        card.addEventListener("pointercancel", endDrag);
-
-        const handle = card.querySelector(".resize-handle");
-        handle.addEventListener("pointerdown", startResize);
-        handle.addEventListener("pointermove", moveResize);
-        handle.addEventListener("pointerup", endResize);
-        handle.addEventListener("pointercancel", endResize);
-
-        container.appendChild(card);
-      };
-
-      // Lays the cards out in a centered grid (re-run when the window is resized).
-      const initCards = () => {
-        container.innerHTML = "";
-
-        const containerWidth = container.clientWidth;
-        const cardsPerRow = Math.max(
-          1,
-          Math.min(COLS, Math.floor(containerWidth / (CARD_SIZE + GAP))),
-        );
-        const numRows = Math.ceil(memories.length / cardsPerRow);
-        container.style.minHeight = `${20 + numRows * (CARD_SIZE + GAP)}px`;
-
-        const totalWidth = cardsPerRow * CARD_SIZE + (cardsPerRow - 1) * GAP;
-        const startX = (containerWidth - totalWidth) / 2;
-
-        memories.forEach((memory, index) => {
-          const row = Math.floor(index / cardsPerRow);
-          const col = index % cardsPerRow;
-          createCard(
-            memory,
-            startX + col * (CARD_SIZE + GAP),
-            20 + row * (CARD_SIZE + GAP),
-          );
-        });
-      };
-
-      initCards();
-
-      let resizeTimer;
-      window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(initCards, 250);
+        close(c);
+        el.focus({ preventScroll: true });
       });
+      const note = el.querySelector(".rm-note");
+      note.addEventListener("pointerdown", (e) => e.stopPropagation());
+      note.addEventListener("scroll", () => updateMore(c), { passive: true });
 
-      container.addEventListener("contextmenu", (e) => {
-        if (e.target.closest(".remark-card")) e.preventDefault();
+      container.appendChild(el);
+      return c;
+    };
+
+    const layout = () => {
+      container.querySelectorAll(".rm-card").forEach((n) => n.remove());
+      cards = MEMORIES.map(build);
+
+      const cw = container.clientWidth;
+      const perRow = Math.max(1, Math.min(MAX_COLS, Math.floor((cw + GAP) / (BASE_W + GAP))));
+      const rows = Math.ceil(cards.length / perRow);
+      container.style.minHeight = `${rows * (BASE_H + GAP) - GAP + 40}px`;
+
+      const rowW = perRow * BASE_W + (perRow - 1) * GAP;
+      const startX = (cw - rowW) / 2;
+      cards.forEach((c, i) => {
+        setSize(c, BASE_W, BASE_H);
+        place(c, startX + (i % perRow) * (BASE_W + GAP), 20 + Math.floor(i / perRow) * (BASE_H + GAP));
       });
+    };
+
+    layout();
+
+    let resizeTimer;
+    let lastWidth = container.clientWidth;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (container.clientWidth === lastWidth) return;
+        lastWidth = container.clientWidth;
+        layout();
+      }, 250);
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const o = cards.find((c) => c.flipped);
+      if (o) {
+        close(o);
+        o.el.focus({ preventScroll: true });
+      }
+    });
+    container.addEventListener("pointerdown", (e) => {
+      if (e.target !== container) return;
+      cards.forEach((c) => c.flipped && close(c));
+    });
+
+    container.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".rm-card")) e.preventDefault();
+    });
+  })();
   }
 
   // ---------------------------------------------------------------------------
@@ -3448,6 +3697,20 @@
         }, 3000);
       };
 
+      const aimLetterAtEnvelope = () => {
+        const letter = form.getBoundingClientRect();
+        const env = wrapper.querySelector(".envelope-img").getBoundingClientRect();
+        if (!env.width || !env.height) return; // image not loaded: CSS defaults are used
+        const dy = env.top + env.height / 2 - (letter.top + letter.height / 2);
+        const ls = Math.min((env.width * 0.72) / letter.width, (env.height * 0.62) / letter.height, 0.9);
+        const shrunkH = letter.height * ls;
+        const up = env.top - shrunkH * 0.06 - shrunkH / 2 - (letter.top + letter.height / 2);
+        wrapper.style.setProperty("--dy", dy + "px");
+        wrapper.style.setProperty("--up", up + "px");
+        wrapper.style.setProperty("--ls", ls.toFixed(3));
+        wrapper.style.setProperty("--ey", env.top - letter.top + env.height / 2 + "px");
+      };
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
@@ -3476,6 +3739,7 @@
             to_email: RECEIVER_EMAIL,
             time: new Date().toLocaleString(),
           });
+          aimLetterAtEnvelope();
           wrapper.classList.add("sent");
           form.reset();
         } catch (error) {
@@ -3547,4 +3811,114 @@
       }, 3500);
     });
   }
+
+  // ---------------------------------------------------------------------------
+  // Section navigator
+  // ---------------------------------------------------------------------------
+  {
+    const SECTIONS = [
+      { label: "Home", target: null },
+      { label: "About", target: ".About" },
+      { label: "Career", target: ".career" },
+      { label: "Projects", target: ".projects" },
+      { label: "Skills", target: ".skills" },
+      { label: "Contact", target: ".contact" },
+    ];
+
+    const circle = document.querySelector(".progress-wrap");
+    if (circle) {
+      circle.setAttribute("role", "button");
+      circle.setAttribute("aria-label", "Open section navigator");
+      circle.setAttribute("aria-expanded", "false");
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      circle.append(icon);
+
+      const panel = document.createElement("nav");
+      panel.className = "site-nav";
+      panel.setAttribute("aria-label", "Sections");
+      const title = document.createElement("h4");
+      title.textContent = "Jump to";
+      const list = document.createElement("ul");
+      const foot = document.createElement("p");
+      foot.textContent = "Click a section · Esc to close";
+
+      const rows = SECTIONS.map((s, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = `<u>${i + 1}</u><span></span><s>you are here</s>`;
+        btn.querySelector("span").textContent = s.label;
+        btn.addEventListener("click", () => go(s));
+        li.append(btn);
+        list.append(li);
+        return { s, btn };
+      });
+      panel.append(title, list, foot);
+      document.body.append(panel);
+
+      const findCurrent = () => {
+        const line = window.innerHeight * 0.4;
+        let idx = 0;
+        SECTIONS.forEach((s, i) => {
+          if (!s.target) return;
+          const el = document.querySelector(s.target);
+          if (el && el.getBoundingClientRect().top <= line) idx = i;
+        });
+        rows.forEach((r, i) => r.btn.classList.toggle("current", i === idx));
+      };
+
+      let isOpen = false;
+      let queued = false;
+      const onScroll = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (isOpen) findCurrent();
+        });
+      };
+
+      const open = () => {
+        if (isOpen) return;
+        isOpen = true;
+        findCurrent();
+        panel.classList.add("open");
+        circle.classList.add("nav-open");
+        circle.setAttribute("aria-expanded", "true");
+        window.addEventListener("scroll", onScroll, { passive: true });
+      };
+
+      const close = () => {
+        if (!isOpen) return;
+        isOpen = false;
+        panel.classList.remove("open");
+        circle.classList.remove("nav-open");
+        circle.setAttribute("aria-expanded", "false");
+        window.removeEventListener("scroll", onScroll);
+      };
+
+      function go(s) {
+        close();
+        if (!s.target) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const el = document.querySelector(s.target);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      circle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isOpen ? close() : open();
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (isOpen && !panel.contains(e.target) && !circle.contains(e.target)) close();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+    }
+  }
+
 })();

@@ -47,13 +47,9 @@
   <link rel="stylesheet" href="./styles.css">
 
 
-  <!-- Fonts are only used below the fold, so they must not block the first paint -->
-  <link rel="stylesheet" media="print" onload="this.media='all'"
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Inter:wght@700&family=Kalam:wght@700&family=Reenie+Beanie&family=Space+Mono:wght@400;700&display=swap">
-  </noscript>
+  <!-- Fonts -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Inter:wght@500;700&family=Kalam:wght@700&family=Reenie+Beanie&family=Rye&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&family=Space+Mono:wght@400;700&display=swap">
 
 
   <!-- Structured Data -->
@@ -67,7 +63,7 @@
     "image": "https://moknight93.github.io/Portfolio/Assets/Images/TwoFaces.png",
     "sameAs": [
       "https://github.com/moknight93",
-      "https://www.linkedin.com/in/mohamed-samir-a7a365442",
+      "https://www.linkedin.com/in/mohamedsamir93",
       "https://t.me/mohamedsamir093",
       "https://wa.me/+201272964500"
     ]
@@ -75,20 +71,28 @@
   </script>
   
   
+  <script>try{if(sessionStorage.getItem("ld-seen"))document.documentElement.classList.add("ld-skip")}catch(e){}</script>
   <script src="./script.js" defer></script>
 </head>
 
 <body>
+  <!-- Loading screen (settings: LOADER at the top of script.js) -->
+  <div id="loader" role="status" aria-label="Loading">
+    <div class="ld-image"></div>
+    <div class="ld-bar"></div><div class="ld-bar"></div><div class="ld-bar"></div>
+    <div class="ld-vig"></div>
+  </div>
+  <noscript><style>#loader{display:none}</style></noscript>
+
 
   <!-- Mobile Notice (shown by styles.css on phones, 480px wide and below) -->
   <section class="mobile-notice" role="main">
     <div class="mobile-notice-card">
-      <iframe title="Decorative animation" loading="lazy" allowtransparency="true"
-        src="https://lottie.host/embed/c84e2287-5461-4d4d-8f3b-c85b9a3ae0a4/WATPUpJ89C.lottie"></iframe>
+      <img src="./Assets/Svg/spider.svg" alt="" aria-hidden="true" class="anim-spider">
       <h1>Better experience on laptop or PC</h1>
       <nav class="mobile-notice-links" aria-label="My links">
         <a href="./Assets/Pdf/Mohamed Samir CV.pdf" target="_blank" title="My CV">CV</a>
-        <a href="https://www.linkedin.com/in/mohamed-samir-a7a365442" target="_blank" title="My LinkedIn Page">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/mohamedsamir93" target="_blank" title="My LinkedIn Page">LinkedIn</a>
         <a href="https://wa.me/+201272964500" target="_blank" title="WhatsApp">WhatsApp</a>
         <a href="https://github.com/MoKnight93" target="_blank" title="My Github Page">GitHub</a>
       </nav>
@@ -96,73 +100,22 @@
   </section>
 
   <main>
-    <!-- Head Section -->
-    <iframe title="Decorative animation"
-      data-lottie data-src="https://lottie.host/embed/c84e2287-5461-4d4d-8f3b-c85b9a3ae0a4/WATPUpJ89C.lottie"
-      class="position-absolute top-0 end-0 col-3"></iframe>
-    <section class="header container my-5">
-      <div class="row align-items-center">
-        <div class="text col-md-6">
-          <h1 class="display-4">Hi
-            <iframe title="Decorative animation"
-              data-lottie data-src="https://lottie.host/embed/57df8e0c-388a-49ec-8937-8882a735b8b7/gmHYQjUjwb.lottie"></iframe>
-            , I'm <span class="name">Mohamed Samir</span><br><span id="typed-text"></span>
-          </h1>
-          <p class="lead my-4">
-            Psycho introvert. Lives in fantasy worlds inside his own head instead of the real world. Overestimates his
-            sense of humor. At least he can write decent code. That’s it
-          </p>
-          <div class="social-icons">
-            <a href="https://github.com/MoKnight93" target="_blank" title="My Github Page">
-              <img decoding="async" loading="lazy" src="https://go-skill-icons.vercel.app/api/icons?i=github"
-                alt="GitHub" class="logo-img" title="GitHub">
-            </a>
-            <a href="https://www.linkedin.com/in/mohamed-samir-a7a365442" target="_blank" title="My Linkedin Profile">
-              <img decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn"
-                class="logo-img" title="LinkedIn">
-            </a>
-            <a href="mailto:prog.mohamedsamir093@gmail.com" target="_blank" title="Mail Me">
-              <img decoding="async" loading="lazy" src="https://skillicons.dev/icons?i=gmail" alt="Gmail"
-                class="logo-img" title="Gmail">
-            </a>
-            <a href="https://wa.me/+201272964500" target="_blank" title="Contact Me">
-              <span class="wa-icon-wrap">
-                <img decoding="async" loading="lazy"
-                  src="https://cdn.jsdelivr.net/npm/simple-icons@v10/icons/whatsapp.svg" alt="WhatsApp"
-                  class="wa-icon-img">
-              </span>
-            </a>
-            <a href="https://t.me/mohamedsamir093" target="_blank" title="Contact Me">
-              <img decoding="async" loading="lazy" src="https://go-skill-icons.vercel.app/api/icons?i=telegram"
-                alt="Telegram" class="logo-img" title="Telegram">
-            </a>
-            <a href="./Assets/Pdf/Mohamed Samir CV.pdf" target="_blank" title="CV">
-              <span class="cv-icon-wrap">
-                <img decoding="async" loading="lazy"
-                  src="https://cdn.jsdelivr.net/npm/simple-icons@v10/icons/googledocs.svg" alt="CV" class="cv-icon-img">
-              </span>
-            </a>
-            <a href="https://codeforces.com/profile/AlbertFrankenstein" target="_blank" title="Codeforces">
-              <span class="cf-icon-wrap">
-                <img decoding="async" loading="lazy"
-                  src="https://img.icons8.com/external-tal-revivo-color-tal-revivo/96/external-codeforces-programming-competitions-and-contests-programming-community-logo-color-tal-revivo.png"
-                  alt="Codeforces" class="cf-icon-img">
-              </span>
-            </a>
-            <a href="https://leetcode.com/u/MoKnight93/" target="_blank" title="LeetCode">
-              <span class="lc-icon-wrap">
-                <img decoding="async" loading="lazy"
-                  src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/leetcode/leetcode-original.svg"
-                  alt="LeetCode" class="lc-icon-img">
-              </span>
-            </a>
-          </div>
-        </div>
-        <div class="vid col-md-6 col-12">
-          <iframe title="Decorative animation"
-            data-lottie data-src="https://lottie.host/embed/9b61c42e-e533-48e8-a1c2-adc6900fd79e/aAa3HN25Ih.lottie"></iframe>
-        </div>
+    <!-- Head Section (the changing words come from ROLES and the icons from SOCIALS, both at the top of script.js) -->
+    <img src="./Assets/Svg/spider.svg" alt="" aria-hidden="true" class="position-absolute top-0 end-0 anim-spider">
+    <section class="header" id="hero">
+      <div class="eyebrow">
+        <img src="./Assets/Svg/hi.svg" alt="" aria-hidden="true" class="anim-hi"> Hi, I'm <span class="nm">Mohamed Samir</span>
       </div>
+      <h1 class="big" aria-label="Mohamed Samir, software engineer">
+        <span class="line">Software Engineer</span>
+        <span class="line clip"><span class="plus">+</span><span class="swap move" id="roleB" data-every="3200" data-offset="0" aria-hidden="true"></span></span>
+      </h1>
+      <div class="rule"></div>
+      <p class="lead">
+        Psycho introvert. Lives in fantasy worlds inside his own head instead of the real world. Overestimates his
+            sense of humor. At least he can write decent code. That’s it
+      </p>
+      <div class="social-icons" id="socialIcons"></div>
       <div class="mouse-scroll">
         <span class="mouse">
           <span class="mouse-movement">
@@ -249,22 +202,17 @@
 
     <!-- Easter Egg Section -->
     <section class="easteregg">
-      <div class="easteregg-toast" id="eastereggToast">
-        <div class="easteregg-badge-icon"><img decoding="async" loading="lazy"
-            src="./Assets/Images/Collectibles/Spider-Man-Emblem.png" alt=""></div>
-        <div class="easteregg-label">Collectables</div>
-        <div class="easteregg-count" id="eastereggToastCount">0 / 13</div>
-      </div>
-      <div class="easteregg-completion-badge" id="eastereggCompletionBadge"><img decoding="async" loading="lazy"
+      <div class="easteregg-toasts" id="eastereggToasts" aria-live="polite"></div>
+      <div class="easteregg-completion-badge" id="eastereggCompletionBadge"><img decoding="async"
           src="./Assets/Images/Collectibles/lovlyspider.png" alt=""></div>
     </section>
 
     <!-- Memory Section -->
     <section class="memory container my-5" id="memory-game">
-      <h1 class="memory-heading text-center">
-        Match My <span class="highlight">Photos</span>
-      </h1>
       <div class="memory-container">
+        <h1 class="memory-heading text-center">
+          Match My <span class="highlight">Photos</span>
+        </h1>
         <div class="cards-grid" id="cards-grid">
         </div>
       </div>
@@ -272,7 +220,6 @@
 
     <!-- About Section -->
     <section class="About container my-5">
-      <h1 class="about-heading"><span class="highlight">About</span> Me</h1>
       <div class="board" id="board">
       </div>
     </section>
@@ -289,32 +236,6 @@
       <div class="content-grid">
         <div class="detail-panel" id="detail-panel"></div>
         <div class="role-list" id="role-list"></div>
-      </div>
-    </section>
-
-    <!-- Treasure Section -->
-    <section class="treasure container my-5">
-      <h1 class="treasure-heading"><span class="highlight">Treasure</span> Island</h1>
-      <div class=" img-container">
-        <img decoding="async" src="./Assets/Images/treasure_map.jpg" alt="Treasure map" class="map" loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-coin.png" alt="Treasure coin" class="coin"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus"
-          data-bs-content="Click on me, ye bilge-suckin' rat!" loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc1"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="86"
-          loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc2"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="41"
-          loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc3"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="55"
-          loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc4"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="70"
-          loading="lazy">
-        <img decoding="async" src="./Assets/Images/treasure-chest-closed.png" alt="Treasure chest" class="tc5"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="93"
-          loading="lazy">
       </div>
     </section>
 
@@ -336,459 +257,61 @@
       </div>
     </section>
 
+    <!-- Treasure Section -->
+    <section class="treasure container my-5">
+      <h1 class="treasure-heading"><span class="highlight">Treasure</span> Island</h1>
+      <div class=" img-container">
+        <img decoding="async" src="./Assets/Images/treasure_map.jpg" alt="Treasure map" class="map">
+        <img decoding="async" src="./Assets/Images/treasure-coin.png" alt="Treasure coin" class="coin"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus"
+          data-bs-content="Click on me, ye bilge-suckin' rat!">
+        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc1"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="86"
+         >
+        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc2"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="41"
+         >
+        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc3"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="55"
+         >
+        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc4"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="70"
+         >
+        <img decoding="async" src="./Assets/Images/treasure-chest-closed.png" alt="Treasure chest" class="tc5"
+          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="93"
+         >
+      </div>
+    </section>
+
     <!-- TV Section -->
-    <section class="tv-screen container my-5" id="tvScreen">
-      <div class="top-bar">
-        <div class="calendar" id="calendar">
-          <ul>
-            <li id="clock"></li>
-            <li id="date"></li>
-          </ul>
+    <section class="tv-screen container my-5" id="tvScreen" tabindex="0" aria-label="TV">
+      <div class="tv-body">
+        <div class="tv-glass">
+          <div class="tv-view" id="tvView"><div class="tv-pic" id="tvPic"></div><div class="tv-static"></div></div>
+
+          <div class="top-bar">
+            <div class="calendar" id="calendar"><ul><li id="clock"></li><li id="date"></li></ul></div>
+            <div class="channel-indicator" id="channelIndicator">CH 01</div>
+          </div>
         </div>
-        <div class="channel-indicator" id="channelIndicator">CH 01</div>
-      </div>
 
-      <div class="play" id="playButton">
-        <a id="tvPower">PLAY</a>
-      </div>
-
-      <div class="tv-channel-controls" id="channelControls">
-        <button class="channel-btn channel-prev" data-dir="-1" aria-label="Previous channel">&#10094;</button>
-        <button class="channel-btn channel-next" data-dir="1" aria-label="Next channel">&#10095;</button>
+        <div class="tv-panel">
+          <div class="tv-brand">Portfolio&nbsp;TV</div>
+          <div class="tv-grille"></div>
+          <div class="tv-controls">
+            <div class="tv-led" id="tvLed"></div>
+            <div class="tv-ctl"><button class="tv-knob" id="tvPrev" data-dir="-1" aria-label="Previous channel">&#10094;</button><small>CH -</small></div>
+            <div class="tv-ctl"><button class="tv-knob" id="tvNext" data-dir="1" aria-label="Next channel">&#10095;</button><small>CH +</small></div>
+            <div class="tv-ctl"><button class="tv-knob tv-power" id="tvPowerKnob" aria-label="Power"></button><small>Power</small></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Skills Section -->
+    <!-- Skills Section (the cards are built by script.js from the SKILLS list) -->
     <section class="skills container my-5">
-      <div class="skill-text">My <span class="highlight">Skills</span></div>
-      <div class="skill-group">
-        <div class="skill-category cat-lang">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Languages</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=c" alt="C"></div><span class="skill-icon-label">C</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=cpp" alt="C++"></div><span class="skill-icon-label">C++</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=python" alt="Python"></div><span
-                class="skill-icon-label">Python</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-front">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Front-End</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=html" alt="HTML"></div><span class="skill-icon-label">HTML</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=css" alt="CSS"></div><span class="skill-icon-label">CSS</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=sass" alt="Sass"></div><span class="skill-icon-label">SCSS</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=bootstrap" alt="Bootstrap"></div>
-              <span class="skill-icon-label">Bootstrap</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind"></div><span
-                class="skill-icon-label">Tailwind</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=js" alt="JavaScript"></div><span
-                class="skill-icon-label">JavaScript</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=ts" alt="TypeScript"></div><span
-                class="skill-icon-label">TypeScript</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=react" alt="React"></div><span class="skill-icon-label">React</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=reactbootstrap" alt="reactbootstrap"></div>
-              <span class="skill-icon-label">reactbootstrap</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=vue" alt="Vue"></div><span class="skill-icon-label">Vue.js</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=vite" alt="Vite"></div><span class="skill-icon-label">Vite</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-back">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Back-End</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=nodejs" alt="Node.js"></div><span
-                class="skill-icon-label">Node.js</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=express" alt="Express"></div><span
-                class="skill-icon-label">Express</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB"></div><span
-                class="skill-icon-label">MongoDB</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=fastapi" alt="FastAPI"></div><span
-                class="skill-icon-label">FastAPI</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=flask" alt="Flask"></div><span class="skill-icon-label">Flask</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=django" alt="Django"></div><span
-                class="skill-icon-label">Django</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=api" alt="API"></div>
-              <span class="skill-icon-label">api</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=postman" alt="Postman"></div><span
-                class="skill-icon-label">Postman</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-ai">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>AI & ML</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=pytorch" alt="PyTorch"></div><span
-                class="skill-icon-label">PyTorch</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=sklearn" alt="Sklearn"></div><span
-                class="skill-icon-label">Scikit-learn</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=tensorflow" alt="TensorFlow"></div>
-              <span class="skill-icon-label">TensorFlow</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=mlflow" alt="mlflow">
-              </div>
-              <span class="skill-icon-label">mlflow</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=googlecolab" alt="Google Colab"></div><span
-                class="skill-icon-label">Google Colab</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=huggingface" alt="Huggingface"></div><span
-                class="skill-icon-label">Hugging face</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=kaggle" alt="Kaggle">
-              </div><span class="skill-icon-label">Kaggle</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=azure" alt="Azure">
-              </div>
-              <span class="skill-icon-label">Azure</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=aws" alt="AWS"></div>
-              <span class="skill-icon-label">AWS</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-data">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Data Processing & Visualization</h2>
-          </div>
-          <div class="skill-icons-grid">
-    
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=sqlserver" alt="sql server">
-              </div>
-              <span class="skill-icon-label">sqlserver</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=excel" alt="Excel">
-              </div>
-              <span class="skill-icon-label">Excel</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=pandas" alt="Pandas">
-              </div><span class="skill-icon-label">Pandas</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=numpy" alt="NumPy">
-              </div><span class="skill-icon-label">NumPy</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=matplotlib" alt="Matplotlib">
-              </div><span class="skill-icon-label">Matplotlib</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=seaborn" alt="Seaborn">
-              </div><span class="skill-icon-label">Seaborn</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=plotly" alt="Plotly">
-              </div><span class="skill-icon-label">Plotly</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=pbi" alt="Power BI">
-              </div><span class="skill-icon-label">Power BI</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=tableau" alt="Tableau">
-              </div><span class="skill-icon-label">Tableau</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=streamlit" alt="Streamlit">
-              </div><span class="skill-icon-label">Streamlit</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-deploy">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Deployment</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=vercel" alt="Vercel">
-              </div><span class="skill-icon-label">Vercel</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=netlify" alt="Netlify">
-              </div><span class="skill-icon-label">Netlify</span>
-            </div>
-    
-          </div>
-        </div>
-        <div class="skill-category cat-vcs">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Version Control</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=git" alt="Git"></div><span class="skill-icon-label">Git</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=gitbash" alt="gitbash">
-              </div>
-              <span class="skill-icon-label">gitbash</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=github" alt="GitHub"></div><span
-                class="skill-icon-label">GitHub</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=githubdesktop" alt="githubdesktop"></div>
-              <span class="skill-icon-label">github desktop</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-proto">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Prototyping</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=figma" alt="Figma"></div><span class="skill-icon-label">Figma</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=framer" alt="Framer">
-              </div><span class="skill-icon-label">Framer</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-devtools">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Developer Tools</h2>
-          </div>
-          <div class="skill-icons-grid">
-    
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=vscode" alt="vscode">
-              </div>
-              <span class="skill-icon-label">vscode</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=atom" alt="Atom">
-              </div><span class="skill-icon-label">atom</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=cursor" alt="Cursor">
-              </div>
-              <span class="skill-icon-label">Cursor</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://skillicons.dev/icons?i=notion" alt="Notion"></div><span
-                class="skill-icon-label">Notion</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=chatgpt" alt="Chatgpt">
-              </div><span class="skill-icon-label">Chatgpt</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=deepseek" alt="DeepSeek">
-              </div><span class="skill-icon-label">DeepSeek</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=claude" alt="Claude">
-              </div><span class="skill-icon-label">Claude</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=gemini" alt="gemini">
-              </div>
-              <span class="skill-icon-label">gemini</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=githubcopilot" alt="githubcopilot"></div>
-              <span class="skill-icon-label">github copilot</span>
-            </div>
-    
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=jupyter" alt="Jupyter">
-              </div>
-              <span class="skill-icon-label">Jupyter</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=markdown" alt="markdown">
-              </div>
-              <span class="skill-icon-label">markdown</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-os">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Operating System</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=windows" alt="windows">
-              </div>
-              <span class="skill-icon-label">windows</span>
-            </div>
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=linux" alt="linux">
-              </div>
-              <span class="skill-icon-label">linux</span>
-            </div>
-          </div>
-        </div>
-        <div class="skill-category cat-ve">
-          <div class="skill-category-head">
-            <span class="skill-category-dot"></span>
-            <h2>Video Editing</h2>
-          </div>
-          <div class="skill-icons-grid">
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=davinci" alt="Davinci">
-              </div><span class="skill-icon-label">Davinci Resolve</span>
-            </div>
-    
-            <div class="skill-icon-item">
-              <div class="skill-icon-box"><img width="50" height="50" decoding="async" loading="lazy"
-                  src="https://go-skill-icons.vercel.app/api/icons?i=premiere" alt="premiere">
-              </div>
-              <span class="skill-icon-label">premiere</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Certificates Section -->
-    <section class="certificates my-5">
-      <h1 class="certificates-heading text-center">My <span class="highlight">Certificates</span></h1>
-      <div class="swiper mySwiper col-12">
-        <div class="swiper-wrapper"></div>
-        <div class="swiper-button-next"></div>
-        <div class="swiper-button-prev"></div>
-        <div class="swiper-pagination"></div>
-      </div>
+      <div class="skill-text"><span class="skill-title">My <span>Skills</span></span></div>
+      <div class="skill-group" id="skillGroup"></div>
     </section>
 
     <div class="interested container mt-5">
@@ -801,29 +324,14 @@
         <span class="highlight">comics</span>
       </h1>
 
-      <div class="posters-container">
-        <div class="poster">
-          <span class="badge">Read</span>
-          <img src="https://comic-watch.com/wp-content/uploads/2022/03/ASM2022001_Bagley-1349x2048.jpg"
-            alt="Amazing Spider-Man #1 cover" loading="lazy" decoding="async">
-          <div class="caption">
-            <h2>Spider-Man</h2>
-            <span class="pages"></span>
-            <p class="desc">With great power comes great responsibility. Peter Parker, a young man gifted with
-              incredible
-              agility and spider-like abilities, balances his life as a student, a friend, and New York's web-slinging
-              protector. Whether facing off against the Green Goblin, Venom, or his own inner struggles, Spider-Man
-              never
-              backs down, proving that even the smallest hero can make the biggest difference.</p>
-          </div>
-        </div>
-      </div>
+      <!-- the comics are listed in script.js (COMICS) -->
+      <div class="posters-container"></div>
 
       <div class="comic-modal">
         <div class="modal-content">
           <span class="close-modal">&times;</span>
           <div class="modal-nav prev">&#10094;</div>
-          <img decoding="async" loading="lazy" class="modal-image" src="" alt="Comic page">
+          <img decoding="async" class="modal-image" src="" alt="Comic page">
           <div class="modal-nav next">&#10095;</div>
           <div class="image-count"></div>
         </div>
@@ -838,13 +346,9 @@
     <section class="game container mb-5">
       <header class="top">
         <h1>Choose Your <span>Sq</span><em>uad</em></h1>
-        <p class="rule"></p>
+        <p class="rule">Pick 1 to 3 heroes for each side, then fight. Every match is a fresh start.</p>
+        <p class="rule small">Heroes from a real team get a bonus: +4% power with 2 members, +8% with 3. Click a hero or drag it into a team.</p>
       </header>
-    
-      <div class="modes">
-        <button class="mode on" data-mode="single">Single Match</button>
-        <button class="mode" data-mode="dual">Dual Mode</button>
-      </div>
     
       <div class="screen pick">
         <div class="dock">
@@ -867,12 +371,6 @@
           </div>
         </div>
         <div class="roster"></div>
-        <details class="legend">
-          <summary>Team Dex</summary>
-          <ul></ul>
-          <p>Mix heroes to discover special teams. Each team you find is saved here. A team gives bonus power to all four
-            stats of its members, only the strongest bonus counts, and it needs 2 or more members on the same side.</p>
-        </details>
       </div>
     
       <div class="screen battle" hidden>
@@ -882,7 +380,6 @@
             <button data-speed="1" class="on">1×</button>
             <button data-speed="2">2×</button>
             <button data-speed="4">4×</button>
-            <button data-auto class="on" hidden>Auto</button>
             <button data-skip>Skip</button>
           </span>
         </div>
@@ -904,7 +401,6 @@
         <button class="go">Fight</button>
         <div class="grp b"></div>
       </div>
-      <div class="toast" hidden></div>
     </section>
 
     <!-- Remarkable Section -->
@@ -915,44 +411,22 @@
       </div>
     </section>
     
-    <!-- Billboard Section -->
-    <section class="billboard container my-5">
-      <h1 class="billboard-title"><span class="highlight">One Dollar</span> Billboard</h1>
-    
-      <div class="billboard-grid">
-        <div class="cell cell1">$0.12</div>
-        <div class="cell cell2">$0.08</div>
-        <div class="cell cell3">$0.16</div>
-        <div class="cell cell4">$0.08</div>
-        <div class="cell cell5">$0.12</div>
-        <div class="cell cell6">$0.04</div>
-        <div class="cell cell7">$0.08</div>
-        <div class="cell cell8">$0.24</div>
-        <div class="cell cell9">$0.08</div>
-      </div>
-    </section>
-    
     <!-- Construction Section -->
     <section class="construction my-5">
       <h1 class="construction-heading text-center my-5"><span class="highlight">Caution</span> Under Construction</h1>
       <p class="text-center">We are still working on this section</p>
-      <iframe title="Decorative animation"
-        data-lottie data-src="https://lottie.host/embed/579602b4-75d6-464d-a161-a2541d2e7bc6/rjP87OJuEB.lottie" class="col-12 tape"></iframe>
-      <img decoding="async" loading="lazy" class="cone1" src="./Assets/Images/cone.png" alt="Cone">
-      <img decoding="async" loading="lazy" class="cone2" src="./Assets/Images/cone.png" alt="Cone">
+      <img src="./Assets/Svg/tape.svg" alt="" aria-hidden="true" class="col-12 tape anim-tape">
+      <img decoding="async" class="cone1" src="./Assets/Images/cone.png" alt="Cone">
+      <img decoding="async" class="cone2" src="./Assets/Images/cone.png" alt="Cone">
     </section>
 
     <!-- Contact Section -->
     <section class="contact container my-5">
-      <iframe title="Decorative animation"
-        data-lottie data-src="https://lottie.host/embed/3816f2e5-e4d2-499f-8dfb-52a58d423526/6W1jzBZp91.lottie" class="col-3"></iframe>
       <div class="container">
-        <h1 class="contact-title">
-          <span class="highlight">Contact </span>Me
-        </h1>
         <div class="wrapper container">
+          <img src="./Assets/Svg/telephone.svg" alt="" aria-hidden="true" class="anim-telephone">
           <form class="letter" id="contactForm">
-            <h1>Contact us</h1>
+            <h1>Contact Me</h1>
             <div class="row">
               <div class="col">
                 <input type="text" id="subject" name="subject" placeholder="Subject">
@@ -973,7 +447,8 @@
               <button type="submit" class="submit-button">Send</button>
             </p>
           </form>
-          <img decoding="async" loading="lazy" class="envelope-img" src="./Assets/Images/Evelope.png" alt="envelope">
+          <img decoding="async" class="envelope-img" src="./Assets/Images/Evelope.png" alt="envelope">
+          <i class="spark" style="--dx:-190px;--dy:-120px"></i><i class="spark" style="--dx:-120px;--dy:-170px"></i><i class="spark" style="--dx:-40px;--dy:-190px"></i><i class="spark" style="--dx:60px;--dy:-180px"></i><i class="spark" style="--dx:150px;--dy:-140px"></i><i class="spark" style="--dx:210px;--dy:-60px"></i><i class="spark" style="--dx:-220px;--dy:-30px"></i><i class="spark" style="--dx:190px;--dy:30px"></i>
         </div>
       </div>
     </section>
@@ -985,16 +460,14 @@
     <div class="container-fluid p-0">
       <div class="row d-flex justify-content-center align-items-center flex-column">
         <div class="col-12 p-0 walker-stage">
-          <div class="portal portal-left"><img decoding="async" loading="lazy" src="./Assets/Images/Portal.png"
+          <div class="portal portal-left"><img decoding="async" src="./Assets/Images/Portal.png"
               alt="Portal"></div>
-          <div class="portal portal-right"><img decoding="async" loading="lazy" src="./Assets/Images/Portal.png"
+          <div class="portal portal-right"><img decoding="async" src="./Assets/Images/Portal.png"
               alt="Portal"></div>
           <div class="walker">
             <div class="speech-bubble">All Rights Reserved © 2026</div>
             <div class="inner">
-              <iframe
-                data-lottie data-src="https://lottie.host/embed/3d18ad00-e8b3-43d2-ab25-faa23b4d60b6/26PxQj3gJE.lottie"
-                allowtransparency="true" title="Walking character"></iframe>
+              <img src="./Assets/Images/rick-ship.png" alt="Walking character" class="anim-walker">
             </div>
           </div>
         </div>
