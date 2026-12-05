@@ -5,13 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mohamed Samir | Software Engineer</title>
-  <meta name="description" content="Portfolio of Mohamed Samir, Software Engineer with hands-on experience in web development, data science and AI, powered by superhuman innovation.">
+  <meta name="description"
+    content="Portfolio of Mohamed Samir, Software Engineer with hands-on experience in web development, data science and AI, powered by superhuman innovation.">
   <meta name="author" content="Mohamed Samir">
   <meta name="theme-color" content="#101826">
   <link rel="canonical" href="https://moknight93.github.io/Portfolio/">
   <link rel="icon" href="./Assets/Images/spider.ico" sizes="any">
 
-  
+
   <!-- Link preview (WhatsApp, LinkedIn, Facebook, Telegram...) -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
@@ -69,23 +70,30 @@
     ]
   }
   </script>
-  
-  
-  <script>try{if(sessionStorage.getItem("ld-seen"))document.documentElement.classList.add("ld-skip")}catch(e){}</script>
+
+
   <script src="./script.js" defer></script>
 </head>
 
 <body>
-  <!-- Loading screen (settings: LOADER at the top of script.js) -->
+  <!-- Loading screen -->
   <div id="loader" role="status" aria-label="Loading">
     <div class="ld-image"></div>
-    <div class="ld-bar"></div><div class="ld-bar"></div><div class="ld-bar"></div>
+    <div class="ld-bar"></div>
+    <div class="ld-bar"></div>
+    <div class="ld-bar"></div>
     <div class="ld-vig"></div>
   </div>
-  <noscript><style>#loader{display:none}</style></noscript>
+  <noscript>
+    <style>
+      #loader {
+        display: none
+      }
+    </style>
+  </noscript>
 
 
-  <!-- Mobile Notice (shown by styles.css on phones, 480px wide and below) -->
+  <!-- Mobile Notice -->
   <section class="mobile-notice" role="main">
     <div class="mobile-notice-card">
       <img src="./Assets/Svg/spider.svg" alt="" aria-hidden="true" class="anim-spider">
@@ -100,20 +108,22 @@
   </section>
 
   <main>
-    <!-- Head Section (the changing words come from ROLES and the icons from SOCIALS, both at the top of script.js) -->
+    <!-- Head Section -->
     <img src="./Assets/Svg/spider.svg" alt="" aria-hidden="true" class="position-absolute top-0 end-0 anim-spider">
     <section class="header" id="hero">
       <div class="eyebrow">
-        <img src="./Assets/Svg/hi.svg" alt="" aria-hidden="true" class="anim-hi"> Hi, I'm <span class="nm">Mohamed Samir</span>
+        <img src="./Assets/Svg/hi.svg" alt="" aria-hidden="true" class="anim-hi"> Hi, I'm <span class="nm">Mohamed
+          Samir</span>
       </div>
       <h1 class="big" aria-label="Mohamed Samir, software engineer">
         <span class="line">Software Engineer</span>
-        <span class="line clip"><span class="plus">+</span><span class="swap move" id="roleB" data-every="3200" data-offset="0" aria-hidden="true"></span></span>
+        <span class="line clip"><span class="plus">+</span><span class="swap move" id="roleB" data-every="3200"
+            data-offset="0" aria-hidden="true"></span></span>
       </h1>
       <div class="rule"></div>
       <p class="lead">
         Psycho introvert. Lives in fantasy worlds inside his own head instead of the real world. Overestimates his
-            sense of humor. At least he can write decent code. That’s it
+        sense of humor. At least he can write decent code. That’s it
       </p>
       <div class="social-icons" id="socialIcons"></div>
       <div class="mouse-scroll">
@@ -259,56 +269,10 @@
 
     <!-- Treasure Section -->
     <section class="treasure container my-5">
-      <h1 class="treasure-heading"><span class="highlight">Treasure</span> Island</h1>
-      <div class=" img-container">
-        <img decoding="async" src="./Assets/Images/treasure_map.jpg" alt="Treasure map" class="map">
-        <img decoding="async" src="./Assets/Images/treasure-coin.png" alt="Treasure coin" class="coin"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus"
-          data-bs-content="Click on me, ye bilge-suckin' rat!">
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc1"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="86"
-         >
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc2"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="41"
-         >
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc3"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="55"
-         >
-        <img decoding="async" src="./Assets/Images/treasure-chest.png" alt="Treasure chest" class="tc4"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="70"
-         >
-        <img decoding="async" src="./Assets/Images/treasure-chest-closed.png" alt="Treasure chest" class="tc5"
-          data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="93"
-         >
-      </div>
+      <div class="img-container" id="treasureMap"></div>
     </section>
 
-    <!-- TV Section -->
-    <section class="tv-screen container my-5" id="tvScreen" tabindex="0" aria-label="TV">
-      <div class="tv-body">
-        <div class="tv-glass">
-          <div class="tv-view" id="tvView"><div class="tv-pic" id="tvPic"></div><div class="tv-static"></div></div>
-
-          <div class="top-bar">
-            <div class="calendar" id="calendar"><ul><li id="clock"></li><li id="date"></li></ul></div>
-            <div class="channel-indicator" id="channelIndicator">CH 01</div>
-          </div>
-        </div>
-
-        <div class="tv-panel">
-          <div class="tv-brand">Portfolio&nbsp;TV</div>
-          <div class="tv-grille"></div>
-          <div class="tv-controls">
-            <div class="tv-led" id="tvLed"></div>
-            <div class="tv-ctl"><button class="tv-knob" id="tvPrev" data-dir="-1" aria-label="Previous channel">&#10094;</button><small>CH -</small></div>
-            <div class="tv-ctl"><button class="tv-knob" id="tvNext" data-dir="1" aria-label="Next channel">&#10095;</button><small>CH +</small></div>
-            <div class="tv-ctl"><button class="tv-knob tv-power" id="tvPowerKnob" aria-label="Power"></button><small>Power</small></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills Section (the cards are built by script.js from the SKILLS list) -->
+    <!-- Skills Section -->
     <section class="skills container my-5">
       <div class="skill-text"><span class="skill-title">My <span>Skills</span></span></div>
       <div class="skill-group" id="skillGroup"></div>
@@ -347,9 +311,10 @@
       <header class="top">
         <h1>Choose Your <span>Sq</span><em>uad</em></h1>
         <p class="rule">Pick 1 to 3 heroes for each side, then fight. Every match is a fresh start.</p>
-        <p class="rule small">Heroes from a real team get a bonus: +4% power with 2 members, +8% with 3. Click a hero or drag it into a team.</p>
+        <p class="rule small">Heroes from a real team get a bonus: +4% power with 2 members, +8% with 3. Click a hero or
+          drag it into a team.</p>
       </header>
-    
+
       <div class="screen pick">
         <div class="dock">
           <div class="teams">
@@ -372,7 +337,7 @@
         </div>
         <div class="roster"></div>
       </div>
-    
+
       <div class="screen battle" hidden>
         <div class="bar">
           <span class="info"></span>
@@ -395,11 +360,47 @@
         <div class="synrow"><span class="sa"></span><span class="sb"></span></div>
         <div class="result" hidden></div>
       </div>
-    
+
       <div class="mini" hidden>
         <div class="grp a"></div>
         <button class="go">Fight</button>
         <div class="grp b"></div>
+      </div>
+    </section>
+
+    <!-- TV Section -->
+    <section class="tv-screen container my-5" id="tvScreen" tabindex="0" aria-label="TV">
+      <div class="tv-body">
+        <div class="tv-glass">
+          <div class="tv-view" id="tvView">
+            <div class="tv-pic" id="tvPic"></div>
+            <div class="tv-static"></div>
+          </div>
+
+          <div class="top-bar">
+            <div class="calendar" id="calendar">
+              <ul>
+                <li id="clock"></li>
+                <li id="date"></li>
+              </ul>
+            </div>
+            <div class="channel-indicator" id="channelIndicator">CH 01</div>
+          </div>
+        </div>
+
+        <div class="tv-panel">
+          <div class="tv-brand">Portfolio&nbsp;TV</div>
+          <div class="tv-grille"></div>
+          <div class="tv-controls">
+            <div class="tv-led"></div>
+            <div class="tv-ctl"><button class="tv-knob" id="tvPrev" data-dir="-1"
+                aria-label="Previous channel">&#10094;</button><small>CH -</small></div>
+            <div class="tv-ctl"><button class="tv-knob" id="tvNext" data-dir="1"
+                aria-label="Next channel">&#10095;</button><small>CH +</small></div>
+            <div class="tv-ctl"><button class="tv-knob tv-power" id="tvPowerKnob"
+                aria-label="Power"></button><small>Power</small></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -410,7 +411,7 @@
       <div class="cards-list" id="cardsContainer">
       </div>
     </section>
-    
+
     <!-- Construction Section -->
     <section class="construction my-5">
       <h1 class="construction-heading text-center my-5"><span class="highlight">Caution</span> Under Construction</h1>
@@ -448,7 +449,10 @@
             </p>
           </form>
           <img decoding="async" class="envelope-img" src="./Assets/Images/Evelope.png" alt="envelope">
-          <i class="spark" style="--dx:-190px;--dy:-120px"></i><i class="spark" style="--dx:-120px;--dy:-170px"></i><i class="spark" style="--dx:-40px;--dy:-190px"></i><i class="spark" style="--dx:60px;--dy:-180px"></i><i class="spark" style="--dx:150px;--dy:-140px"></i><i class="spark" style="--dx:210px;--dy:-60px"></i><i class="spark" style="--dx:-220px;--dy:-30px"></i><i class="spark" style="--dx:190px;--dy:30px"></i>
+          <i class="spark" style="--dx:-190px;--dy:-120px"></i><i class="spark" style="--dx:-120px;--dy:-170px"></i><i
+            class="spark" style="--dx:-40px;--dy:-190px"></i><i class="spark" style="--dx:60px;--dy:-180px"></i><i
+            class="spark" style="--dx:150px;--dy:-140px"></i><i class="spark" style="--dx:210px;--dy:-60px"></i><i
+            class="spark" style="--dx:-220px;--dy:-30px"></i><i class="spark" style="--dx:190px;--dy:30px"></i>
         </div>
       </div>
     </section>
@@ -460,10 +464,8 @@
     <div class="container-fluid p-0">
       <div class="row d-flex justify-content-center align-items-center flex-column">
         <div class="col-12 p-0 walker-stage">
-          <div class="portal portal-left"><img decoding="async" src="./Assets/Images/Portal.png"
-              alt="Portal"></div>
-          <div class="portal portal-right"><img decoding="async" src="./Assets/Images/Portal.png"
-              alt="Portal"></div>
+          <div class="portal portal-left"><img decoding="async" src="./Assets/Images/Portal.png" alt="Portal"></div>
+          <div class="portal portal-right"><img decoding="async" src="./Assets/Images/Portal.png" alt="Portal"></div>
           <div class="walker">
             <div class="speech-bubble">All Rights Reserved © 2026</div>
             <div class="inner">

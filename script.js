@@ -15,7 +15,7 @@
   if (!el) return;
   const html = document.documentElement;
   let seen = false;
-  try { seen = C.showOnce && sessionStorage.getItem("ld-seen"); } catch (e) {}
+  try { seen = C.showOnce && sessionStorage.getItem("ld-seen"); } catch (e) { }
   // loader off, already shown in this session, or phone (black notice): remove it
   if (!C.enabled || seen || window.matchMedia("(max-width: 480px)").matches) { el.remove(); return; }
   html.classList.add("ld-lock");
@@ -39,7 +39,7 @@
   const finish = () => {
     if (finished) return;
     finished = true;
-    try { if (C.showOnce) sessionStorage.setItem("ld-seen", "1"); } catch (e) {}
+    try { if (C.showOnce) sessionStorage.setItem("ld-seen", "1"); } catch (e) { }
     el.classList.add("done");
     setTimeout(() => { html.classList.remove("ld-lock"); el.remove(); }, 900);
   };
@@ -106,8 +106,6 @@
 
   // Libraries that are only needed by one section are fetched when that section gets close.
   const LIBS = {
-    bootstrap:
-      "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js",
     emailjs:
       "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js",
   };
@@ -276,6 +274,115 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Section navigator
+  // ---------------------------------------------------------------------------
+  {
+    const SECTIONS = [
+      { label: "Home", target: null },
+      { label: "About", target: ".About" },
+      { label: "Career", target: ".career" },
+      { label: "Projects", target: ".projects" },
+      { label: "Skills", target: ".skills" },
+      { label: "Contact", target: ".contact" },
+    ];
+
+    const circle = document.querySelector(".progress-wrap");
+    if (circle) {
+      circle.setAttribute("role", "button");
+      circle.setAttribute("aria-label", "Open section navigator");
+      circle.setAttribute("aria-expanded", "false");
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      circle.append(icon);
+
+      const panel = document.createElement("nav");
+      panel.className = "site-nav";
+      panel.setAttribute("aria-label", "Sections");
+      const title = document.createElement("h4");
+      title.textContent = "Jump to";
+      const list = document.createElement("ul");
+      const foot = document.createElement("p");
+      foot.textContent = "Click a section · Esc to close";
+
+      const rows = SECTIONS.map((s, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = `<u>${i + 1}</u><span></span>`;
+        btn.querySelector("span").textContent = s.label;
+        btn.addEventListener("click", () => go(s));
+        li.append(btn);
+        list.append(li);
+        return { s, btn };
+      });
+      panel.append(title, list, foot);
+      document.body.append(panel);
+
+      const findCurrent = () => {
+        const line = window.innerHeight * 0.4;
+        let idx = 0;
+        SECTIONS.forEach((s, i) => {
+          if (!s.target) return;
+          const el = document.querySelector(s.target);
+          if (el && el.getBoundingClientRect().top <= line) idx = i;
+        });
+        rows.forEach((r, i) => r.btn.classList.toggle("current", i === idx));
+      };
+
+      let isOpen = false;
+      let queued = false;
+      const onScroll = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (isOpen) findCurrent();
+        });
+      };
+
+      const open = () => {
+        if (isOpen) return;
+        isOpen = true;
+        findCurrent();
+        panel.classList.add("open");
+        circle.classList.add("nav-open");
+        circle.setAttribute("aria-expanded", "true");
+        window.addEventListener("scroll", onScroll, { passive: true });
+      };
+
+      const close = () => {
+        if (!isOpen) return;
+        isOpen = false;
+        panel.classList.remove("open");
+        circle.classList.remove("nav-open");
+        circle.setAttribute("aria-expanded", "false");
+        window.removeEventListener("scroll", onScroll);
+      };
+
+      function go(s) {
+        close();
+        if (!s.target) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const el = document.querySelector(s.target);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      circle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isOpen ? close() : open();
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (isOpen && !panel.contains(e.target) && !circle.contains(e.target)) close();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Head Section
   // ---------------------------------------------------------------------------
   {
@@ -298,16 +405,16 @@
     // Icon row. Each icon: { title, href, icon, bg, size, white }
     // icon = a Simple Icons name or a link; no bg = the picture shows as it is (no square)
     const SOCIALS = [
-      { title: "My Github Page",     href: "https://github.com/MoKnight93",                  icon: "https://go-skill-icons.vercel.app/api/icons?i=github" },
-      { title: "My Linkedin Profile", href: "https://www.linkedin.com/in/mohamedsamir93",    icon: "https://skillicons.dev/icons?i=linkedin" },
-      { title: "My Certificates",    href: "https://www.linkedin.com/in/mohamedsamir93/details/certifications/", icon: "libreoffice", bg: "#0a66c2", size: 32 },
-      { title: "Mail Me",            href: "mailto:prog.mohamedsamir093@gmail.com",          icon: "https://skillicons.dev/icons?i=gmail" },
-      { title: "Contact Me",         href: "https://wa.me/+201272964500",                    icon: "whatsapp", bg: "#26d466", size: 35 },
-      { title: "Contact Me",         href: "https://t.me/mohamedsamir093",                   icon: "https://go-skill-icons.vercel.app/api/icons?i=telegram" },
-      { title: "CV",                 href: "./Assets/Pdf/Mohamed Samir CV.pdf",              icon: "googledocs", bg: "rgb(25, 62, 62)" },
-      { title: "Codeforces",         href: "https://codeforces.com/profile/AlbertFrankenstein", icon: "https://img.icons8.com/external-tal-revivo-color-tal-revivo/96/external-codeforces-programming-competitions-and-contests-programming-community-logo-color-tal-revivo.png", bg: "white", size: 34 },
-      { title: "LeetCode",           href: "https://leetcode.com/u/MoKnight93/",             icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/leetcode/leetcode-original.svg", bg: "#282828" },
-      { title: "Kaggle",             href: "https://www.kaggle.com/mohamedsamir093", icon: "kaggle", bg: "#20BEFF", size: 38 },
+      { title: "My Github Page", href: "https://github.com/MoKnight93", icon: "https://go-skill-icons.vercel.app/api/icons?i=github" },
+      { title: "My Linkedin Profile", href: "https://www.linkedin.com/in/mohamedsamir93", icon: "https://skillicons.dev/icons?i=linkedin" },
+      { title: "My Certificates", href: "https://www.linkedin.com/in/mohamedsamir93/details/certifications/", icon: "libreoffice", bg: "#0a66c2", size: 32 },
+      { title: "Mail Me", href: "mailto:prog.mohamedsamir093@gmail.com", icon: "https://skillicons.dev/icons?i=gmail" },
+      { title: "Contact Me", href: "https://wa.me/+201272964500", icon: "whatsapp", bg: "#26d466", size: 35 },
+      { title: "Contact Me", href: "https://t.me/mohamedsamir093", icon: "https://go-skill-icons.vercel.app/api/icons?i=telegram" },
+      { title: "CV", href: "./Assets/Pdf/Mohamed Samir CV.pdf", icon: "googledocs", bg: "rgb(25, 62, 62)" },
+      { title: "Codeforces", href: "https://codeforces.com/profile/AlbertFrankenstein", icon: "https://img.icons8.com/external-tal-revivo-color-tal-revivo/96/external-codeforces-programming-competitions-and-contests-programming-community-logo-color-tal-revivo.png", bg: "white", size: 34 },
+      { title: "LeetCode", href: "https://leetcode.com/u/MoKnight93/", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/leetcode/leetcode-original.svg", bg: "#282828" },
+      { title: "Kaggle", href: "https://www.kaggle.com/mohamedsamir093", icon: "kaggle", bg: "#20BEFF", size: 38 },
     ];
 
     /* ===== moving swap: the word slides up softly, the "+" stays where it is ===== */
@@ -1057,15 +1164,15 @@
     const collectibles = [
       {
         src: "./Assets/Images/Collectibles/93.png",
-        title: "Number 93",
+        title: "93",
         where: "Header",
         sectionClass: ".header",
-        left: "calc(50% + 0.4 * min(1140px, 100vw - 24px))", // same spot as before (90% of the old container)
-        top: "48px",
+        left: "80%",
+        top: "10%",
       },
       {
         src: "./Assets/Images/Collectibles/helmet.png",
-        title: "Helmet",
+        title: "HAM 44",
         where: "Memory game",
         sectionClass: ".memory",
         left: "18%",
@@ -1073,7 +1180,7 @@
       },
       {
         src: "./Assets/Images/Collectibles/soap.png",
-        title: "Soap",
+        title: "Project Mayhem",
         where: "About",
         sectionClass: ".About",
         left: "90%",
@@ -1081,39 +1188,32 @@
       },
       {
         src: "./Assets/Images/Collectibles/batmanstand.png",
-        title: "Batman Stand",
+        title: "Legacy of the Dark Knight",
         where: "Card Battle game",
         sectionClass: ".game",
-        left: "0%",
-        top: "90%",
+        left: "100%",
+        top: "93%",
       },
       {
         src: "./Assets/Images/Collectibles/pirate.png",
         title: "Pirate",
         where: "Treasure",
         sectionClass: ".treasure",
+        // sectionClass: ".career",
         left: "83%",
         top: "60%",
       },
       {
-        src: "./Assets/Images/Collectibles/cr7.png",
-        title: "CR7",
+        src: "./Assets/Images/Collectibles/Ronaldo.png",
+        title: "SUI",
         where: "Projects",
         sectionClass: ".projects",
         left: "50%",
         top: "15%",
       },
       {
-        src: "./Assets/Images/Collectibles/bat.png",
-        title: "Bat",
-        where: "TV",
-        sectionClass: ".tv-screen",
-        left: "95%",
-        top: "90%",
-      },
-      {
         src: "./Assets/Images/Collectibles/spidercamera.png",
-        title: "Spider Camera",
+        title: "Smile for The Daily Bugle",
         where: "Skills",
         sectionClass: ".skills",
         left: "-8%",
@@ -1126,14 +1226,6 @@
         sectionClass: ".comics",
         left: "58%",
         top: "30%",
-      },
-      {
-        src: "./Assets/Images/Collectibles/Ronaldo.png",
-        title: "Ronaldo",
-        where: "Under Construction",
-        sectionClass: ".construction",
-        left: "46%",
-        top: "75%",
       },
     ];
 
@@ -2203,23 +2295,21 @@
     <div class="detail-footer">
       <div class="tech-stack">
         ${p.tech
-          .map((label, i) => {
-            const color = TECH_COLORS[i % TECH_COLORS.length];
-            return `<span class="tech-chip" style="background:${color}">${label}</span>`;
-          })
-          .join("")}
+            .map((label, i) => {
+              const color = TECH_COLORS[i % TECH_COLORS.length];
+              return `<span class="tech-chip" style="background:${color}">${label}</span>`;
+            })
+            .join("")}
       </div>
       <div class="action-buttons">
-        ${
-          p.live
+        ${p.live
             ? `<a class="action-btn live" href="${p.live}" target="_blank" rel="noopener">Live Demo</a>`
             : `<span class="action-btn live is-disabled">Not published</span>`
-        }
-        ${
-          p.source
+          }
+        ${p.source
             ? `<a class="action-btn source" href="${p.source}" target="_blank" rel="noopener">Source Code</a>`
             : `<span class="action-btn source is-disabled">No Source code</span>`
-        }
+          }
       </div>
     </div>
   `;
@@ -2250,217 +2340,148 @@
   // Treasure Section
   // ---------------------------------------------------------------------------
   {
-    whenNear(document.querySelector(".treasure"), async () => {
-      document
-        .querySelector(".treasure .coin")
-        .addEventListener("click", () => {
-          const userInput = prompt("Enter The Treasure Number:");
-
-          if (userInput === null || userInput.trim() === "") {
-            alert("Ye slack-jawed sea rat! Spit it out or walk the plank!");
-          } else if (userInput === "93") {
-            document.querySelector(".treasure .coin").style.filter = "none";
-
-            const tc5 = document.querySelector(".treasure .tc5");
-            tc5.style.filter = "none";
-            tc5.style.opacity = "1";
-            tc5.src = "./Assets/Images/treasure-chest.png";
-
-            alert(
-              "By the rottin' guts of Blackbeard, we hit the motherload! Gold, rum, and wenches for all! Now, drink till ye drop!",
-            );
-          } else {
-            alert(
-              "By the devil's balls! All that work for this rotten, empty heap?! Worse than a dead man's stench!",
-            );
-          }
-        });
-
-      try {
-        await loadScript(LIBS.bootstrap);
-      } catch {
-        return;
-      }
-
-      document
-        .querySelectorAll('.treasure [data-bs-toggle="popover"]')
-        .forEach((el) => {
-          const popover = new bootstrap.Popover(el, {
-            trigger: "manual",
-            container: "body",
-            html: true,
-          });
-          let hideTimeout;
-
-          const show = () => {
-            clearTimeout(hideTimeout);
-            popover.show();
-          };
-          const scheduleHide = () => {
-            hideTimeout = setTimeout(() => popover.hide(), 200);
-          };
-
-          el.addEventListener("mouseenter", show);
-          el.addEventListener("focus", show);
-          el.addEventListener("mouseleave", scheduleHide);
-          el.addEventListener("blur", scheduleHide);
-
-          // keep it open while the mouse is inside the popover itself
-          el.addEventListener("shown.bs.popover", () => {
-            const tip = document.getElementById(
-              el.getAttribute("aria-describedby"),
-            );
-            if (!tip) return;
-            tip.addEventListener("mouseenter", () => clearTimeout(hideTimeout));
-            tip.addEventListener("mouseleave", scheduleHide);
-          });
-        });
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // TV Section
-  // ---------------------------------------------------------------------------
-  {
-    // One link per channel, in order (CH 01, CH 02, ...)
-    const tvChannels = [
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjFyd2V4amJweXY0c29ucHAwODZnNGt1djA0ZzVwcW9tZjFoMG9saiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/i0ASVq073kzeS1Tq7l/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/5Yd9N2Ehr639SH0jBY/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGJxNDJwbG1xaXR0NmdobmE1ZGZoamNkdGNlZmUyMWp5d2tvNXBxdSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/XKKa6o1IuDrHxT2QqQ/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnJndnlyNmN0ZnhhajN6Z2FtbHY0bm96bGl3ZWtwY3J3ZGhreHU3aSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/fc8dBsYjhsezq8DFva/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXByb3V0M2Y0NmN2YnJmMXV2M3ZmazNiazBlcHp5bndwemY5N2cxNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/3o7buiXTKpaF9KS92g/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDdoN3c3Y3B6M2plOTZ3MWg1M3luZGtiZzRwaDZ5cGl5b3dxaGZvaCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/rMt21mWOyuxcoLwgwU/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OTdiZms0MnNpdDZiZnN0bmU4bGM1b2Zvazhub3JwbWdrbGxrd3A3NiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/afPx1UGhOs4d0dvzkI/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bzRub29nbTV2c3pyNGg0Z2ZiZHR4Z214bms3NWpjeTIxeHhpMTZuOSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/kHaUMWyVd1hiU/giphy.gif",
-      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDJxdnFzZTdmdWo0Njk4YmxuZ3QybWkxaDJ3NXlscXB2dWlqcm1lYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MOWPkhRAUbR7i/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDQ5dzJyMGM1aHJuenN0NXMwYTljNWY0aXhqdzh1MDJzYzM1bmU3YyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y0Pci1dwXkzfLh1400/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3FuN2F2Mmt0czVvOXlqNXBrbWNjenljMjJiMGRxZTdtbTlndzRlcyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/ZYVOfZhl8imYOdY1aF/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjgzMnJ4dWluN3dhMnQ4NXlmcjRuaXRwY29zNGFqZmRvNWZzcTV6ciZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/nDSlfqf0gn5g4/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3Z2x5Y3pydmFoNmdyMW55MXlqanVmdWZuem8yODVrcHl2aXAwY2w5NyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/dJo9h2zrdANo1GO3pd/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Ii4vBvPYi7WFzxtOYX/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnhxc2VvaDdiZGgxOGIwczkydzU0aTFzcDB6OWJpM2E5aDZzZncxZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aF8IHR5OtfvQk/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MnNpNmI4NWIxNmo2d3EwMDQ3ODl0NzRldGxmZHRsNWNndjRmc2phNCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y1L0dHsQrUpkv8Org7/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDdwaDV3dnNudTl0bzdrOXk5ajc5ZWh3enBkbjVuYnhtaTg5MGhxMiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/WQ66TMWNLR37xB2SQk/giphy.gif",
-      "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3g3aDkwNmJ1YWJ0aDhkdmJxOXFjMnU4MTZjNHZyb2FnaWlycHJtZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oMLJaPmbUnoC4/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcnVsN3VjNGFsd3U4dTQ3Y3F2a3JncTUwMTF5eGFoeGh0b2R6ZWJuZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/DRsN032KfVl19CCnqK/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MXJjaXI3MzByMzc2MWR2ZzAxeWQ4end4bXN6MjdzNmQyODJ5NTFzYSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/f7eiZxbjXcqKteMz1X/giphy.gif",
-      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExanNvNHNjbjE0bG05YWVpY213aXI2djFkODh0end1aWhmZnJ1NWV1MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/avLffXT6HClxIEidov/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cWQwMnY1bHQxcWl6aDVrazU4YnlrcjZmbWRpMGh3aW5hcXBxZWZ5MSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/QZ59EHWBY7oQyft1Zx/giphy.gif",
-      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDYzbzlpb2lzem1ieTZoYTR3bTBpaHRobXhqZ3F1Nmh0czBnN3AxbSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aDatXkGQsfgXK/giphy.gif"
+    // Edit here: one entry per chest (top/left = % of the map)
+    const CHESTS = [
+      {
+        top: 26, left: 35,
+        title: "AI & Machine Learning",
+        text: "Machine and deep learning models built from scratch, tracked and deployed.",
+        points: ["Classical ML and neural networks", "MLOps with MLflow, Hugging Face", "TensorFlow, Python"],
+      },
+      {
+        top: 45, left: 26,
+        title: "Computer Vision & NLP",
+        text: "Systems that understand images and language.",
+        points: ["Classification, detection, face verification", "CNNs, ResNet, transfer learning", "LLMs and prompt engineering"],
+      },
+      {
+        top: 50, left: 48,
+        title: "Data Analysis & Visualization",
+        text: "Raw data turned into clear insights for decisions.",
+        points: ["Pandas, NumPy, Matplotlib, Seaborn", "SQL Server, Power BI, Tableau", "Excel Power Query, data cleaning"],
+      },
+      {
+        top: 68, left: 38,
+        title: "Full-Stack Web Development",
+        text: "Complete web apps, from interface to API.",
+        points: ["React, TypeScript, Tailwind", "Node, Express, MongoDB, REST APIs", "Auth, Git, deployment on Vercel"],
+      },
     ];
-    const TV_MIN_STATIC = 400;   // static shows at least this long (ms) on every channel change
-    const TV_MAX_STATIC = 1500;  // static never stays longer than this, the new channel is shown anyway
-    const TV_HIDE_MS = 1000;     // the time and channel box fade out this long after the TV turns on / the channel changes
-
-    const tv = document.getElementById("tvScreen");
-    const glass = tv.querySelector(".tv-glass");
-    const view = document.getElementById("tvView");
-    const pic = document.getElementById("tvPic");
-    const clock = document.getElementById("clock");
-    const date = document.getElementById("date");
-    const indicator = document.getElementById("channelIndicator");
-    const fadeables = [document.getElementById("calendar"), indicator];
-
-    let on = false, current = 0, token = 0, visible = true;
-
-    const updateClock = () => {
-      const now = new Date(), h = now.getHours();
-      clock.textContent = `${h % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
-      date.textContent = now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+    const GUIDE = {
+      title: "What I Can Do",
+      hint: "Hover the map to spot hidden chests, then click them to see what I can do.",
+      done: "Every chest is open, and the coin shines!",
     };
-    let clockTimer = null;
-    const syncClock = () => {
-      const run = on && visible;
-      if (run && !clockTimer) { updateClock(); clockTimer = setInterval(updateClock, 1000); }
-      if (!run && clockTimer) { clearInterval(clockTimer); clockTimer = null; }
-    };
-    if ("IntersectionObserver" in window)
-      new IntersectionObserver((e) => { visible = e[0].isIntersecting; syncClock(); }).observe(tv);
-
-    let hideTimeout;
-    const showElements = () => fadeables.forEach((el) => el.classList.remove("hidden"));
-    const startHideTimer = () => {
-      clearTimeout(hideTimeout);
-      hideTimeout = setTimeout(() => fadeables.forEach((el) => el.classList.add("hidden")), TV_HIDE_MS);
+    const MAP_RATIO = "16 / 10"; // until the map image loads, then its real ratio is used
+    const IMG = {
+      coin: "./Assets/Images/treasure-coin.png",
+      closed: "./Assets/Images/treasure-chest-closed.png",
+      open: "./Assets/Images/treasure-chest.png",
     };
 
-    const cache = new Map();
-    const load = (i) => {
-      if (!cache.has(i)) cache.set(i, new Promise((res) => {
-        const im = new Image();
-        im.onload = () => res(true);
-        im.onerror = () => res(false);
-        im.src = tvChannels[i];
-      }));
-      return cache.get(i);
-    };
-    const preloadAround = (i) => {
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-      idle(() => { load((i + 1) % tvChannels.length); load((i - 1 + tvChannels.length) % tvChannels.length); });
-    };
+    const box = document.getElementById("treasureMap");
+    if (box) {
+      box.style.aspectRatio = MAP_RATIO;
+      whenNear(box, () => {
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const opened = new Set();
+        let guideTimer;
 
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const tune = async (i) => {
-      const my = ++token;
-      current = i;
-      indicator.textContent = "CH " + String(i + 1).padStart(2, "0");
-      view.classList.add("switching");                                   // static on
-      const t0 = performance.now();
-      const ready = load(i);
-      await Promise.race([ready, sleep(TV_MAX_STATIC)]);                 // wait for the picture (not forever)
-      await sleep(Math.max(0, TV_MIN_STATIC - (performance.now() - t0)));
-      if (my !== token || !on) return;                                   // changed again / turned off meanwhile
-      pic.style.backgroundImage = `url('${tvChannels[i]}')`;             // the channel really changes here
-      view.classList.remove("switching");                                // static off
-      preloadAround(i);
-    };
+        // keep the map's real proportions (the map itself is a CSS background)
+        const bg = getComputedStyle(box).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+        if (bg) {
+          const probe = new Image();
+          probe.onload = () => { box.style.aspectRatio = probe.naturalWidth + " / " + probe.naturalHeight; };
+          probe.src = bg[1];
+        }
 
-    const powerOn = () => {
-      on = true;
-      tv.classList.add("on");
-      glass.classList.add("is-on");
-      view.classList.add("powering-on");
-      view.addEventListener("animationend", () => view.classList.remove("powering-on"), { once: true });
-      syncClock();
-      tune(current);
-      showElements();
-      startHideTimer();
-    };
-    const powerOff = () => {
-      on = false;
-      token++;
-      tv.classList.remove("on");
-      view.classList.remove("powering-on", "switching");
-      view.classList.add("powering-off");
-      clearTimeout(hideTimeout);
-      syncClock();
-      setTimeout(() => {
-        if (on) return;
-        view.classList.remove("powering-off");
-        glass.classList.remove("is-on");
-        pic.style.backgroundImage = "";
-      }, 560);
-    };
-    const step = (dir) => {
-      if (!on) return;
-      tune((current + dir + tvChannels.length) % tvChannels.length);
-      showElements();
-      startHideTimer();
-    };
+        const coin = document.createElement("button");
+        coin.type = "button";
+        coin.className = "coin";
+        coin.setAttribute("aria-label", GUIDE.title);
+        coin.innerHTML = `<img src="${IMG.coin}" alt="" decoding="async">`;
 
-    document.getElementById("tvPowerKnob").addEventListener("click", () => (on ? powerOff() : powerOn()));
-    document.getElementById("tvPrev").addEventListener("click", () => step(-1));
-    document.getElementById("tvNext").addEventListener("click", () => step(1));
+        const guide = document.createElement("div");
+        guide.className = "guide";
+        guide.setAttribute("role", "status");
+        guide.innerHTML = `<h2>${esc(GUIDE.title)}</h2><p>${esc(GUIDE.hint)}</p>`;
 
-    tv.addEventListener("keydown", (e) => {
-      if (!on || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
-      e.preventDefault();
-      step(e.key === "ArrowRight" ? 1 : -1);
-    });
+        const card = document.createElement("div");
+        card.className = "card-svc";
 
-    glass.addEventListener("mouseenter", () => { showElements(); clearTimeout(hideTimeout); });
-    glass.addEventListener("mouseleave", () => { if (on) startHideTimer(); });
-    glass.addEventListener("click", () => { if (!on) return; showElements(); startHideTimer(); });
+        box.append(coin, guide, card);
+
+        const hideCard = () => card.classList.remove("show");
+
+        function showCard(c, it) {
+          card.innerHTML = `<span class="tail"></span><h3>${esc(it.title)}</h3><div class="rule"></div><p>${esc(it.text)}</p>` +
+            (it.points ? `<ul>${it.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "");
+          const mw = box.clientWidth, mh = box.clientHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+          let x = c.offsetLeft + c.offsetWidth / 2 - cw / 2;
+          let y = c.offsetTop - ch - 14;
+          if (y < 8) y = c.offsetTop + c.offsetHeight + 14;
+          x = Math.max(8, Math.min(x, mw - cw - 8));
+          y = Math.max(8, Math.min(y, mh - ch - 8));
+          card.style.left = x + "px";
+          card.style.top = y + "px";
+          card.classList.toggle("flip", y > c.offsetTop);
+          card.style.setProperty("--tx", Math.max(24, Math.min(cw - 24, c.offsetLeft + c.offsetWidth / 2 - x)) + "px");
+          card.classList.add("show");
+        }
+
+        const showGuide = () => {
+          clearTimeout(guideTimer);
+          guide.style.top = coin.offsetTop + coin.offsetHeight + 8 + "px";
+          guide.querySelector("p").textContent = opened.size === CHESTS.length ? GUIDE.done : GUIDE.hint;
+          coin.classList.add("asked");
+          guide.classList.add("show");
+        };
+        const hideGuide = () => { clearTimeout(guideTimer); guide.classList.remove("show"); };
+        const hideGuideSoon = () => {
+          clearTimeout(guideTimer);
+          guideTimer = setTimeout(() => {
+            if (!guide.matches(":hover") && !coin.matches(":hover")) guide.classList.remove("show");
+          }, 250);
+        };
+
+        const chests = CHESTS.map((it, i) => {
+          const c = document.createElement("div");
+          c.className = "chest";
+          c.style.top = it.top + "%";
+          c.style.left = it.left + "%";
+          c.innerHTML = `<img src="${IMG.closed}" alt="" decoding="async">`;
+          c.addEventListener("mouseenter", () => { if (c.classList.contains("found")) showCard(c, it); });
+          c.addEventListener("mouseleave", hideCard);
+          c.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!c.classList.contains("found")) {
+              opened.add(i);
+              c.querySelector("img").src = IMG.open;
+              c.classList.add("found", "fresh");
+              if (opened.size === CHESTS.length) {
+                coin.classList.add("done");
+                showGuide();
+                guideTimer = setTimeout(hideGuide, 6000);
+              }
+            }
+            showCard(c, it);
+          });
+          box.appendChild(c);
+          return c;
+        });
+
+        coin.addEventListener("mouseenter", showGuide);
+        coin.addEventListener("mouseleave", hideGuideSoon);
+        guide.addEventListener("mouseleave", hideGuideSoon);
+        coin.addEventListener("click", (e) => {
+          e.stopPropagation();
+          guide.classList.contains("show") ? hideGuide() : showGuide();
+        });
+        box.addEventListener("click", (e) => { if (!guide.contains(e.target)) hideGuide(); });
+        box.addEventListener("mouseleave", hideGuideSoon);
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideCard(); hideGuide(); } });
+      });
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -2652,123 +2673,123 @@
   // Comics Section
   // ---------------------------------------------------------------------------
   {
-  // EVERYTHING you edit lives in the COMICS list below.
-  // To add a comic, copy one { ... } block, change the values, done.
-  //   title       the name on the poster
-  //   cover       the cover image (link or ./path)
-  //   description the text shown when you hover the poster
-  //   badge       the small yellow tag (default "Read")
-  //   pages       the images shown in the reader, in order. Use pagesFrom(...) or a plain list.
-  // Posters sit up to 3 per row; the 1st leans left, the 2nd leans right, and so on.
-  (() => {
-    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    // EVERYTHING you edit lives in the COMICS list below.
+    // To add a comic, copy one { ... } block, change the values, done.
+    //   title       the name on the poster
+    //   cover       the cover image (link or ./path)
+    //   description the text shown when you hover the poster
+    //   badge       the small yellow tag (default "Read")
+    //   pages       the images shown in the reader, in order. Use pagesFrom(...) or a plain list.
+    // Posters sit up to 3 per row; the 1st leans left, the 2nd leans right, and so on.
+    (() => {
+      const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-    const pagesFrom = (folder, numbers, ext = "jpg") =>
-      numbers.map((n) => encodeURI(`${folder}/${String(n).padStart(4, "0")}.${ext}`));
+      const pagesFrom = (folder, numbers, ext = "jpg") =>
+        numbers.map((n) => encodeURI(`${folder}/${String(n).padStart(4, "0")}.${ext}`));
 
-    const COMICS = [
-      {
-        title: "Spider-Man",
-        cover: "https://comic-watch.com/wp-content/uploads/2022/03/ASM2022001_Bagley-1349x2048.jpg",
-        badge: "Read",
-        description:
-          "With great power comes great responsibility. Peter Parker, a young man gifted with incredible agility and spider-like abilities, balances his life as a student, a friend, and New York's web-slinging protector. Whether facing off against the Green Goblin, Venom, or his own inner struggles, Spider-Man never backs down, proving that even the smallest hero can make the biggest difference.",
-        pages: pagesFrom("./Assets/Images/Spider-Verse - Amazing Spider-Man", [1, ...range(5, 16), ...range(60, 79), ...range(81, 100)]),
-      },
-    ];
+      const COMICS = [
+        {
+          title: "Spider-Man",
+          cover: "https://comic-watch.com/wp-content/uploads/2022/03/ASM2022001_Bagley-1349x2048.jpg",
+          badge: "Read",
+          description:
+            "With great power comes great responsibility. Peter Parker, a young man gifted with incredible agility and spider-like abilities, balances his life as a student, a friend, and New York's web-slinging protector. Whether facing off against the Green Goblin, Venom, or his own inner struggles, Spider-Man never backs down, proving that even the smallest hero can make the biggest difference.",
+          pages: pagesFrom("./Assets/Images/Spider-Verse - Amazing Spider-Man", [1, ...range(5, 16), ...range(60, 79), ...range(81, 100)]),
+        },
+      ];
 
-    const section = document.querySelector(".comics");
-    const list = section.querySelector(".posters-container");
-    const modal = section.querySelector(".comic-modal");
-    const modalImg = modal.querySelector(".modal-image");
-    const prevBtn = modal.querySelector(".prev");
-    const nextBtn = modal.querySelector(".next");
-    const countDisplay = modal.querySelector(".image-count");
+      const section = document.querySelector(".comics");
+      const list = section.querySelector(".posters-container");
+      const modal = section.querySelector(".comic-modal");
+      const modalImg = modal.querySelector(".modal-image");
+      const prevBtn = modal.querySelector(".prev");
+      const nextBtn = modal.querySelector(".next");
+      const countDisplay = modal.querySelector(".image-count");
 
-    let pages = [];
-    let currentIndex = 0;
+      let pages = [];
+      let currentIndex = 0;
 
-    const make = (tag, className, text) => {
-      const el = document.createElement(tag);
-      if (className) el.className = className;
-      if (text !== undefined) el.textContent = text;
-      return el;
-    };
+      const make = (tag, className, text) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      };
 
-    const preload = (i) => {
-      if (pages.length) new Image().src = pages[(i + pages.length) % pages.length];
-    };
+      const preload = (i) => {
+        if (pages.length) new Image().src = pages[(i + pages.length) % pages.length];
+      };
 
-    const updateModal = () => {
-      modalImg.src = pages[currentIndex];
-      countDisplay.textContent = `${currentIndex + 1}/${pages.length}`;
-      preload(currentIndex + 1);
-      preload(currentIndex - 1);
-    };
+      const updateModal = () => {
+        modalImg.src = pages[currentIndex];
+        countDisplay.textContent = `${currentIndex + 1}/${pages.length}`;
+        preload(currentIndex + 1);
+        preload(currentIndex - 1);
+      };
 
-    const closeModal = () => {
-      modal.style.display = "none";
-      modalImg.removeAttribute("src");
-    };
+      const closeModal = () => {
+        modal.style.display = "none";
+        modalImg.removeAttribute("src");
+      };
 
-    const openComic = (comic) => {
-      pages = comic.pages || [];
-      if (!pages.length) return;
-      currentIndex = 0;
-      updateModal();
-      modal.style.display = "block";
-    };
+      const openComic = (comic) => {
+        pages = comic.pages || [];
+        if (!pages.length) return;
+        currentIndex = 0;
+        updateModal();
+        modal.style.display = "block";
+      };
 
-    COMICS.forEach((comic) => {
-      const poster = make("div", "poster");
-      poster.tabIndex = 0;
-      poster.setAttribute("role", "button");
-      poster.setAttribute("aria-label", `Read ${comic.title}`);
+      COMICS.forEach((comic) => {
+        const poster = make("div", "poster");
+        poster.tabIndex = 0;
+        poster.setAttribute("role", "button");
+        poster.setAttribute("aria-label", `Read ${comic.title}`);
 
-      const img = make("img");
-      img.src = comic.cover;
-      img.alt = `${comic.title} cover`;
-      img.decoding = "async";
+        const img = make("img");
+        img.src = comic.cover;
+        img.alt = `${comic.title} cover`;
+        img.decoding = "async";
 
-      const caption = make("div", "caption");
-      caption.append(
-        make("h2", "", comic.title),
-        make("span", "pages", comic.pages && comic.pages.length ? `${comic.pages.length} pages` : ""),
-        make("p", "desc", comic.description || ""),
-      );
+        const caption = make("div", "caption");
+        caption.append(
+          make("h2", "", comic.title),
+          make("span", "pages", comic.pages && comic.pages.length ? `${comic.pages.length} pages` : ""),
+          make("p", "desc", comic.description || ""),
+        );
 
-      poster.append(make("span", "badge", comic.badge || "Read"), img, caption);
-      poster.addEventListener("click", () => openComic(comic));
-      poster.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openComic(comic);
-        }
+        poster.append(make("span", "badge", comic.badge || "Read"), img, caption);
+        poster.addEventListener("click", () => openComic(comic));
+        poster.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openComic(comic);
+          }
+        });
+        list.append(poster);
       });
-      list.append(poster);
-    });
 
-    modal.querySelector(".close-modal").addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-    prevBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      currentIndex = (currentIndex - 1 + pages.length) % pages.length;
-      updateModal();
-    });
-    nextBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      currentIndex = (currentIndex + 1) % pages.length;
-      updateModal();
-    });
-    window.addEventListener("keydown", (e) => {
-      if (modal.style.display !== "block") return;
-      if (e.key === "ArrowLeft") prevBtn.click();
-      if (e.key === "ArrowRight") nextBtn.click();
-      if (e.key === "Escape") closeModal();
-    });
-  })();
+      modal.querySelector(".close-modal").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        updateModal();
+      });
+      nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentIndex = (currentIndex + 1) % pages.length;
+        updateModal();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (modal.style.display !== "block") return;
+        if (e.key === "ArrowLeft") prevBtn.click();
+        if (e.key === "ArrowRight") nextBtn.click();
+        if (e.key === "Escape") closeModal();
+      });
+    })();
   }
 
   // ---------------------------------------------------------------------------
@@ -3337,236 +3358,374 @@
   }
 
   // ---------------------------------------------------------------------------
+  // TV Section
+  // ---------------------------------------------------------------------------
+  {
+    // One link per channel, in order (CH 01, CH 02, ...)
+    const tvChannels = [
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjFyd2V4amJweXY0c29ucHAwODZnNGt1djA0ZzVwcW9tZjFoMG9saiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/i0ASVq073kzeS1Tq7l/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/5Yd9N2Ehr639SH0jBY/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGJxNDJwbG1xaXR0NmdobmE1ZGZoamNkdGNlZmUyMWp5d2tvNXBxdSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/XKKa6o1IuDrHxT2QqQ/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnJndnlyNmN0ZnhhajN6Z2FtbHY0bm96bGl3ZWtwY3J3ZGhreHU3aSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/fc8dBsYjhsezq8DFva/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXByb3V0M2Y0NmN2YnJmMXV2M3ZmazNiazBlcHp5bndwemY5N2cxNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/3o7buiXTKpaF9KS92g/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDdoN3c3Y3B6M2plOTZ3MWg1M3luZGtiZzRwaDZ5cGl5b3dxaGZvaCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/rMt21mWOyuxcoLwgwU/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OTdiZms0MnNpdDZiZnN0bmU4bGM1b2Zvazhub3JwbWdrbGxrd3A3NiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/afPx1UGhOs4d0dvzkI/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bzRub29nbTV2c3pyNGg0Z2ZiZHR4Z214bms3NWpjeTIxeHhpMTZuOSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/kHaUMWyVd1hiU/giphy.gif",
+      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDJxdnFzZTdmdWo0Njk4YmxuZ3QybWkxaDJ3NXlscXB2dWlqcm1lYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MOWPkhRAUbR7i/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDQ5dzJyMGM1aHJuenN0NXMwYTljNWY0aXhqdzh1MDJzYzM1bmU3YyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y0Pci1dwXkzfLh1400/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3FuN2F2Mmt0czVvOXlqNXBrbWNjenljMjJiMGRxZTdtbTlndzRlcyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/ZYVOfZhl8imYOdY1aF/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjgzMnJ4dWluN3dhMnQ4NXlmcjRuaXRwY29zNGFqZmRvNWZzcTV6ciZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/nDSlfqf0gn5g4/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3Z2x5Y3pydmFoNmdyMW55MXlqanVmdWZuem8yODVrcHl2aXAwY2w5NyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/dJo9h2zrdANo1GO3pd/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnoybXFldGdnMG0zaWx1ajVka2V1ODMzeHFqNHBwZWdmYzRwaDYwYiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Ii4vBvPYi7WFzxtOYX/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnhxc2VvaDdiZGgxOGIwczkydzU0aTFzcDB6OWJpM2E5aDZzZncxZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aF8IHR5OtfvQk/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MnNpNmI4NWIxNmo2d3EwMDQ3ODl0NzRldGxmZHRsNWNndjRmc2phNCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Y1L0dHsQrUpkv8Org7/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDdwaDV3dnNudTl0bzdrOXk5ajc5ZWh3enBkbjVuYnhtaTg5MGhxMiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/WQ66TMWNLR37xB2SQk/giphy.gif",
+      "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3g3aDkwNmJ1YWJ0aDhkdmJxOXFjMnU4MTZjNHZyb2FnaWlycHJtZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oMLJaPmbUnoC4/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcnVsN3VjNGFsd3U4dTQ3Y3F2a3JncTUwMTF5eGFoeGh0b2R6ZWJuZiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/DRsN032KfVl19CCnqK/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MXJjaXI3MzByMzc2MWR2ZzAxeWQ4end4bXN6MjdzNmQyODJ5NTFzYSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/f7eiZxbjXcqKteMz1X/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExanNvNHNjbjE0bG05YWVpY213aXI2djFkODh0end1aWhmZnJ1NWV1MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/avLffXT6HClxIEidov/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cWQwMnY1bHQxcWl6aDVrazU4YnlrcjZmbWRpMGh3aW5hcXBxZWZ5MSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/QZ59EHWBY7oQyft1Zx/giphy.gif",
+      "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDYzbzlpb2lzem1ieTZoYTR3bTBpaHRobXhqZ3F1Nmh0czBnN3AxbSZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/aDatXkGQsfgXK/giphy.gif"
+    ];
+    const TV_MIN_STATIC = 400;   // static shows at least this long (ms) on every channel change
+    const TV_MAX_STATIC = 1500;  // static never stays longer than this, the new channel is shown anyway
+    const TV_HIDE_MS = 1000;     // the time and channel box fade out this long after the TV turns on / the channel changes
+
+    const tv = document.getElementById("tvScreen");
+    const glass = tv.querySelector(".tv-glass");
+    const view = document.getElementById("tvView");
+    const pic = document.getElementById("tvPic");
+    const clock = document.getElementById("clock");
+    const date = document.getElementById("date");
+    const indicator = document.getElementById("channelIndicator");
+    const fadeables = [document.getElementById("calendar"), indicator];
+
+    let on = false, current = 0, token = 0, visible = true;
+
+    const updateClock = () => {
+      const now = new Date(), h = now.getHours();
+      clock.textContent = `${h % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+      date.textContent = now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+    };
+    let clockTimer = null;
+    const syncClock = () => {
+      const run = on && visible;
+      if (run && !clockTimer) { updateClock(); clockTimer = setInterval(updateClock, 1000); }
+      if (!run && clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    };
+    if ("IntersectionObserver" in window)
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; syncClock(); }).observe(tv);
+
+    let hideTimeout;
+    const showElements = () => fadeables.forEach((el) => el.classList.remove("hidden"));
+    const startHideTimer = () => {
+      clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => fadeables.forEach((el) => el.classList.add("hidden")), TV_HIDE_MS);
+    };
+
+    const cache = new Map();
+    const load = (i) => {
+      if (!cache.has(i)) cache.set(i, new Promise((res) => {
+        const im = new Image();
+        im.onload = () => res(true);
+        im.onerror = () => res(false);
+        im.src = tvChannels[i];
+      }));
+      return cache.get(i);
+    };
+    const preloadAround = (i) => {
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+      idle(() => { load((i + 1) % tvChannels.length); load((i - 1 + tvChannels.length) % tvChannels.length); });
+    };
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const tune = async (i) => {
+      const my = ++token;
+      current = i;
+      indicator.textContent = "CH " + String(i + 1).padStart(2, "0");
+      view.classList.add("switching");                                   // static on
+      const t0 = performance.now();
+      const ready = load(i);
+      await Promise.race([ready, sleep(TV_MAX_STATIC)]);                 // wait for the picture (not forever)
+      await sleep(Math.max(0, TV_MIN_STATIC - (performance.now() - t0)));
+      if (my !== token || !on) return;                                   // changed again / turned off meanwhile
+      pic.style.backgroundImage = `url('${tvChannels[i]}')`;             // the channel really changes here
+      view.classList.remove("switching");                                // static off
+      preloadAround(i);
+    };
+
+    const powerOn = () => {
+      on = true;
+      tv.classList.add("on");
+      glass.classList.add("is-on");
+      view.classList.add("powering-on");
+      view.addEventListener("animationend", () => view.classList.remove("powering-on"), { once: true });
+      syncClock();
+      tune(current);
+      showElements();
+      startHideTimer();
+    };
+    const powerOff = () => {
+      on = false;
+      token++;
+      tv.classList.remove("on");
+      view.classList.remove("powering-on", "switching");
+      view.classList.add("powering-off");
+      clearTimeout(hideTimeout);
+      syncClock();
+      setTimeout(() => {
+        if (on) return;
+        view.classList.remove("powering-off");
+        glass.classList.remove("is-on");
+        pic.style.backgroundImage = "";
+      }, 560);
+    };
+    const step = (dir) => {
+      if (!on) return;
+      tune((current + dir + tvChannels.length) % tvChannels.length);
+      showElements();
+      startHideTimer();
+    };
+
+    document.getElementById("tvPowerKnob").addEventListener("click", () => (on ? powerOff() : powerOn()));
+    document.getElementById("tvPrev").addEventListener("click", () => step(-1));
+    document.getElementById("tvNext").addEventListener("click", () => step(1));
+
+    tv.addEventListener("keydown", (e) => {
+      if (!on || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    });
+
+    glass.addEventListener("mouseenter", () => { showElements(); clearTimeout(hideTimeout); });
+    glass.addEventListener("mouseleave", () => { if (on) startHideTimer(); });
+    glass.addEventListener("click", () => { if (!on) return; showElements(); startHideTimer(); });
+  }
+
+  // ---------------------------------------------------------------------------
   // Remarkable Section
   // ---------------------------------------------------------------------------
   {
-  (() => {
-    const MEMORIES = [
+    (() => {
+      const MEMORIES = [
         {
-            "id": 1,
-            "title": "Eng. Hamed Fadel",
-            "role": "",
-            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnV6eWt1ZndmbWlhdjJxaGU3ZjlzcXV4MmR6MDZmN2w4bG1wb3p0MSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ui0Qh8Gqz8j1LQ67YS/giphy.gif",
-            "text": "Mr. Hamed Fadel, I honestly cannot say anything other than thank you. Thank you so much for everything you gave us — for all the effort, time, knowledge, and dedication you put into teaching us. Thank you for bringing my passion for mathematics back. You showed me that math is not just about numbers, equations, and problems that you have to memorize certain steps to solve. You taught me that mathematics is about logic, thinking, problem-solving, paying attention to details, and truly understanding what is in front of you. You taught us that it is not just about passing an exam, but about learning how to approach any problem in life in a logical way. You were never just a teacher who explained math to us. You were like a father and a mentor to all of us. You believed in us, made us believe that we were special, and always gave us the feeling that we could become something great in the future. Insha'Allah, we will never let you down. The news of your passing was a shock to all of us. I am truly sorry that I could not attend your funeral, but my respect for everything you gave us and my sadness over losing you are greater than anything that could make me forget what you meant to us. All I can sincerely say is: may Allah have mercy on you, forgive you, and reward you for every bit of knowledge and goodness you gave us. May everything you taught us continue to be a source of good deeds for you, even after you are gone"
+          "id": 1,
+          "title": "Eng. Hamed Fadel",
+          "role": "Mathematics Lecturer",
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnV6eWt1ZndmbWlhdjJxaGU3ZjlzcXV4MmR6MDZmN2w4bG1wb3p0MSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ui0Qh8Gqz8j1LQ67YS/giphy.gif",
+          "text": "Mr. Hamed Fadel, I honestly cannot say anything other than thank you. Thank you so much for everything you gave us — for all the effort, time, knowledge, and dedication you put into teaching us. Thank you for bringing my passion for mathematics back. You showed me that math is not just about numbers, equations, and problems that you have to memorize certain steps to solve. You taught me that mathematics is about logic, thinking, problem-solving, paying attention to details, and truly understanding what is in front of you. You taught us that it is not just about passing an exam, but about learning how to approach any problem in life in a logical way. You were never just a teacher who explained math to us. You were like a father and a mentor to all of us. You believed in us, made us believe that we were special, and always gave us the feeling that we could become something great in the future. Insha'Allah, we will never let you down. The news of your passing was a shock to all of us. I am truly sorry that I could not attend your funeral, but my respect for everything you gave us and my sadness over losing you are greater than anything that could make me forget what you meant to us. All I can sincerely say is: may Allah have mercy on you, forgive you, and reward you for every bit of knowledge and goodness you gave us. May everything you taught us continue to be a source of good deeds for you, even after you are gone"
         },
         {
-            "id": 2,
-            "title": "Eng. Mahmoud Farag",
-            "role": "AI course · NTI x Huawei",
-            "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExazJhN2lxYjdjdzluMHh3Y2d2aGx5aGdoeWp6amd0enM1NjA5Y2MybiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7xkxbhryQO7hm/giphy.gif",
-            "text": "I had always wanted to try learning AI, so I decided to apply for an NTI x Huawei course that lasted for a month, hoping that I could at least understand the basics or maybe even build a model. I was honestly surprised when I found out that Eng. Mahmoud was going to be our instructor. What an amazing coincidence — having one of the most talented and knowledgeable AI experts in Egypt as your instructor is something I truly did not expect. In less than a month, I was able to build my first AI model and, more importantly, understand the fundamentals of ML and DL and what AI actually means and how the field works. That month made the path ahead much clearer and made it much easier for me to continue learning and exploring areas like CV, NLP, and RAG. Even now, I feel that this experience helped me understand nearly 60% of the AI field and played a huge role in shaping where I am today in this field. I am genuinely grateful for everything you taught me and for the impact you had on my journey in AI"
+          "id": 2,
+          "title": "Eng. Mahmoud Farag",
+          "role": "AI Instructor · NTI x Huawei",
+          "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExazJhN2lxYjdjdzluMHh3Y2d2aGx5aGdoeWp6amd0enM1NjA5Y2MybiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7xkxbhryQO7hm/giphy.gif",
+          "text": "I had always wanted to try learning AI, so I decided to apply for an NTI x Huawei course that lasted for a month, hoping that I could at least understand the basics or maybe even build a model. I was honestly surprised when I found out that Eng. Mahmoud was going to be our instructor. What an amazing coincidence — having one of the most talented and knowledgeable AI experts in Egypt as your instructor is something I truly did not expect. In less than a month, I was able to build my first AI model and, more importantly, understand the fundamentals of ML and DL and what AI actually means and how the field works. That month made the path ahead much clearer and made it much easier for me to continue learning and exploring areas like CV, NLP, and RAG. Even now, I feel that this experience helped me understand nearly 60% of the AI field and played a huge role in shaping where I am today in this field. I am genuinely grateful for everything you taught me and for the impact you had on my journey in AI"
         },
         {
-            "id": 4,
-            "title": "Eng. Esraa Eleraky",
-            "role": "Data Analysis",
-            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h2ZjcxaGdheDg2aHNsbWcxZGU2aTAxNWxmY3Q4MTdiZmNsbWYyYyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fox4oWLsNMKD3QubO3/giphy.gif",
-            "text": "Thank you for everything you gave us and taught us in the field of Data Analysis"
+          "id": 3,
+          "title": "Eng. Esraa Eleraky",
+          "role": "Data Analysis Instructor",
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h2ZjcxaGdheDg2aHNsbWcxZGU2aTAxNWxmY3Q4MTdiZmNsbWYyYyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fox4oWLsNMKD3QubO3/giphy.gif",
+          "text": "Thank you for everything you gave us and taught us in the field of Data Analysis"
         },
         {
-            "id": 5,
-            "title": "Ms. Nahla Fayyad",
-            "role": "Soft-skills lecturer",
-            "image": "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTR0MzRjNmxjNmQ2bmU2Z2h6eG5nd25qM3dnaGhkYzZqdnBiNHpoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/1PB2ZpDj3CwPtaUW1l/giphy.gif",
-            "text": "There is honestly no single description that could fully capture the kind of person you are. You are a lawyer, a creative artist, a voice actress, a legal affairs manager for several companies, and a soft-skills lecturer. But beyond all of these titles, you are an intelligent, kind, friendly, ambitious, cheerful, passionate, and genuinely helpful person. You are the kind of person people simply want to talk to. You never hesitate to offer help when someone needs it, and it is easy to understand why everyone seems to love you, because you truly care about the people around you. Four sessions were enough for me to realize that you are the kind of person I wish I had known much earlier. Even though the time was short, the impression you left was much bigger than the number of sessions we had. I know that some problems happened with some people, and they were things none of us wanted to happen. On behalf of all of us, I would like to sincerely apologize that this period was not the way you hoped or wished it would be. I truly hope you find your passion again in everything you love, and that you achieve even greater success in everything you pursue. I hope you accomplish your dreams and continue being the amazing person you are. Thank you for everything you gave us, and I genuinely wish you nothing but the best in whatever comes next."
+          "id": 4,
+          "title": "Ms. Nahla Fayyad",
+          "role": "Soft-skills Instructor",
+          "image": "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTR0MzRjNmxjNmQ2bmU2Z2h6eG5nd25qM3dnaGhkYzZqdnBiNHpoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/1PB2ZpDj3CwPtaUW1l/giphy.gif",
+          "text": "There is honestly no single description that could fully capture the kind of person you are. You are a lawyer, a creative artist, a voice actress, a legal affairs manager for several companies, and a soft-skills lecturer. But beyond all of these titles, you are an intelligent, kind, friendly, ambitious, cheerful, passionate, and genuinely helpful person. You are the kind of person people simply want to talk to. You never hesitate to offer help when someone needs it, and it is easy to understand why everyone seems to love you, because you truly care about the people around you. Four sessions were enough for me to realize that you are the kind of person I wish I had known much earlier. Even though the time was short, the impression you left was much bigger than the number of sessions we had. I know that some problems happened with some people, and they were things none of us wanted to happen. On behalf of all of us, I would like to sincerely apologize that this period was not the way you hoped or wished it would be. I truly hope you find your passion again in everything you love, and that you achieve even greater success in everything you pursue. I hope you accomplish your dreams and continue being the amazing person you are. Thank you for everything you gave us, and I genuinely wish you nothing but the best in whatever comes next."
         },
         {
-            "id": 6,
-            "title": "Eng. Basma Abdel Halim",
-            "role": "MERN Stack",
-            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2R5eXA0aXAzZHl4eDkxdjFnbmFqYmp0Z2wyYXllamg2cTVwdHdrMSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NSRPQHOnHwV7M8siam/giphy.gif",
-            "text": "Over the scholarship of six months, I completed my journey of learning MERN Stack Development and built more than five projects, including a graduation project that won the award for Best Web Project across the entire scholarship program, along with financial rewards and official certificates from the Ministry. None of this would have been possible without Allah’s grace first, and then your effort, guidance, teaching, and dedication throughout this journey, Eng. Basma. Thank you so much for everything you taught us, for your support, and for all the effort you put into helping us reach this point. I truly appreciate everything you did for us, and I will always be grateful for the role you played in my journey."
+          "id": 5,
+          "title": "Eng. Basma Abdel Halim",
+          "role": "MERN Stack Development Instructor",
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2R5eXA0aXAzZHl4eDkxdjFnbmFqYmp0Z2wyYXllamg2cTVwdHdrMSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NSRPQHOnHwV7M8siam/giphy.gif",
+          "text": "Over the scholarship of six months, I completed my journey of learning MERN Stack Development and built more than five projects, including a graduation project that won the award for Best Web Project across the entire scholarship program, along with financial rewards and official certificates from the Ministry. None of this would have been possible without Allah’s grace first, and then your effort, guidance, teaching, and dedication throughout this journey, Eng. Basma. Thank you so much for everything you taught us, for your support, and for all the effort you put into helping us reach this point. I truly appreciate everything you did for us, and I will always be grateful for the role you played in my journey."
         },
         {
-            "id": 7,
-            "title": "Eng. George Samuel",
-            "role": "",
-            "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzFoOGEwbjVicmJoc3N4dW5jeHFwZjBjaHdzanptdWJ2MzRsYWk5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RSnbPf5osSUKMdzwog/giphy.gif",
-            "text": "I have always believed that truly great people are not only good at what they do, but also try to share what they have learned so others can benefit from it. They are willing to invest their time and effort into making sure they provide the best they can. People like that are not easy to come across, and you do not always get the chance to meet or work with them. I consider myself lucky to have met and learned from someone who deserves much more than just a simple “thank you” for everything he has done. Eng. George, it was truly an honor to learn from you and to have the chance to work with such an amazing and dedicated person. Thank you for everything you provided for us throughout the six-month AI scholarship, from organizing and preparing the data all the way to understanding how to build a model that solves a problem in the best possible way. Your effort, dedication, and knowledge made a real difference in my learning journey, and I am genuinely grateful for everything you taught us."
+          "id": 6,
+          "title": "Eng. George Samuel",
+          "role": "AI Instructor · DEPI Scholarship x AMIT",
+          "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzFoOGEwbjVicmJoc3N4dW5jeHFwZjBjaHdzanptdWJ2MzRsYWk5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RSnbPf5osSUKMdzwog/giphy.gif",
+          "text": "I have always believed that truly great people are not only good at what they do, but also try to share what they have learned so others can benefit from it. They are willing to invest their time and effort into making sure they provide the best they can. People like that are not easy to come across, and you do not always get the chance to meet or work with them. I consider myself lucky to have met and learned from someone who deserves much more than just a simple “thank you” for everything he has done. Eng. George, it was truly an honor to learn from you and to have the chance to work with such an amazing and dedicated person. Thank you for everything you provided for us throughout the six-month AI scholarship, from organizing and preparing the data all the way to understanding how to build a model that solves a problem in the best possible way. Your effort, dedication, and knowledge made a real difference in my learning journey, and I am genuinely grateful for everything you taught us."
         },
         {
-            "id": 8,
-            "title": "Prof. Mohamed Zorkany",
-            "role": "",
-            "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGppOHI5OTV5eTgybzl1dmt2bnhkZHl6a3J2N2o5cXh6NTlicWJyNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/9xqCs4DOwsmILm7Ohx/giphy.gif",
-            "text": "It is definitely possible to walk your path alone in pursuit of what you want to achieve, but having someone to guide and support you can not only help you reach your destination faster, but can also help you go much further than you ever could have on your own. That is exactly what I can say to express my respect and gratitude to Professor Mohamed Zorkany. Those 60 hours were truly intense and exhausting, but at the same time, they were incredibly valuable and rewarding, especially in the fields of Computer Vision and Natural Language Processing. Thank you for your time, effort, knowledge, and guidance. I genuinely hope I get the opportunity to learn from you again someday."
+          "id": 7,
+          "title": "Prof. Mohamed Zorkany",
+          "role": "Computer Vision and Natural Language Processing Lecturer · NTI",
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGppOHI5OTV5eTgybzl1dmt2bnhkZHl6a3J2N2o5cXh6NTlicWJyNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/9xqCs4DOwsmILm7Ohx/giphy.gif",
+          "text": "It is definitely possible to walk your path alone in pursuit of what you want to achieve, but having someone to guide and support you can not only help you reach your destination faster, but can also help you go much further than you ever could have on your own. That is exactly what I can say to express my respect and gratitude to Professor Mohamed Zorkany. Those 60 hours were truly intense and exhausting, but at the same time, they were incredibly valuable and rewarding, especially in the fields of Computer Vision and Natural Language Processing. Thank you for your time, effort, knowledge, and guidance. I genuinely hope I get the opportunity to learn from you again someday."
         },
-        {
-            "id": 9,
-            "title": "Instructor Seddiqa Abouelela",
-            "role": "",
-            "image": "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaTBxc3h5N2M4c25zemlyNHA2d3E2bzU5enZyOTA0bDVnM2tldzZyMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Cmr1OMJ2FN0B2/giphy.gif",
-            "text": "Thanks"
+      ];
+
+      const MAGNETS = ["#ff6b6b", "#ffd84d", "#8cbcff", "#a9e76c", "#ff9fca", "#b99cff", "#ff9d57", "#7cf7ff"];
+      const TILTS = [-3, 2, -2, 3, -1.5, 2.5, -2.5, 1.5];
+
+      const BASE_W = 270; // card size at scale 1 (a polaroid: 270 x 330)
+      const BASE_H = 330;
+      const GAP = 36;
+      const MAX_COLS = 4;
+      const MIN_SCALE = 0.75;
+      const MAX_SCALE = 1.4;
+      const READ_MAX_W = 520; // size of a card opened for reading
+      const READ_MAX_H = 640;
+      const READ_MIN_H = 320;
+      const NOTE_PAD_X = 42 + 26 + 6; // left + right padding of the note, plus its scrollbar
+      const NOTE_PAD_Y = 30 + 22 + 62; // top + bottom padding, plus the name line
+
+      const container = document.getElementById("cardsContainer");
+      if (!container) return;
+
+      const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+      let cards = []; // { el, mem, scale, flipped, ... }
+      let zTop = 10;
+      let drag = null;
+      let resize = null;
+
+      const fontFor = (len) => (len <= 120 ? 26 : len <= 400 ? 21 : len <= 800 ? 19 : 17);
+
+      const setSize = (c, w, h) => {
+        c.el.style.width = `${w}px`;
+        c.el.style.height = `${h}px`;
+        c.el.style.setProperty("--w", `${w}px`);
+        c.el.style.setProperty("--h", `${h}px`);
+      };
+
+      const place = (c, x, y) => {
+        c.el.style.left = `${x}px`;
+        c.el.style.top = `${y}px`;
+      };
+
+      const pos = (c) => ({ x: parseFloat(c.el.style.left) || 0, y: parseFloat(c.el.style.top) || 0 });
+
+      const keepInside = (c, w, h) => {
+        const p = pos(c);
+        place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
+      };
+
+      const measurer = document.createElement("div");
+      measurer.className = "rm-measure";
+      container.appendChild(measurer);
+
+      const readSize = (c) => {
+        const w = Math.min(READ_MAX_W, container.clientWidth - 24);
+        const font = fontFor(c.mem.text.length);
+        measurer.style.width = `${w - NOTE_PAD_X}px`;
+        measurer.style.fontSize = `${font}px`;
+        measurer.textContent = c.mem.text;
+        const need = measurer.offsetHeight + NOTE_PAD_Y;
+        const h = clamp(need, READ_MIN_H, Math.min(READ_MAX_H, container.clientHeight - 24));
+        return { w, h, font };
+      };
+
+      const updateMore = (c) => {
+        const note = c.el.querySelector(".rm-note");
+        const wrap = c.el.querySelector(".rm-scroll");
+        wrap.classList.toggle("has-more", note.scrollTop + note.clientHeight < note.scrollHeight - 4);
+      };
+
+      const open = (c) => {
+        cards.forEach((o) => o !== c && o.flipped && close(o));
+        const { w, h, font } = readSize(c);
+        c.el.style.setProperty("--read-font", `${font}px`);
+        c.flipped = true;
+        c.el.classList.add("flipped");
+        c.el.setAttribute("aria-expanded", "true");
+        c.el.style.zIndex = ++zTop;
+        const p = pos(c);
+        c.home = { x: p.x, y: p.y }; // remember where it was, close() puts it back here
+        place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
+        setSize(c, w, h);
+        setTimeout(() => updateMore(c), 480);
+      };
+
+      function close(c) {
+        c.flipped = false;
+        c.el.classList.remove("flipped");
+        c.el.setAttribute("aria-expanded", "false");
+        const w = BASE_W * c.scale;
+        const h = BASE_H * c.scale;
+        setSize(c, w, h);
+        if (c.home) {
+          place(c, c.home.x, c.home.y);
+          c.home = null;
         }
-    ];
-
-    const MAGNETS = ["#ff6b6b", "#ffd84d", "#8cbcff", "#a9e76c", "#ff9fca", "#b99cff", "#ff9d57", "#7cf7ff"];
-    const TILTS = [-3, 2, -2, 3, -1.5, 2.5, -2.5, 1.5];
-
-    const BASE_W = 270; // card size at scale 1 (a polaroid: 270 x 330)
-    const BASE_H = 330;
-    const GAP = 36;
-    const MAX_COLS = 4;
-    const MIN_SCALE = 0.75;
-    const MAX_SCALE = 1.4;
-    const READ_MAX_W = 520; // size of a card opened for reading
-    const READ_MAX_H = 640;
-    const READ_MIN_H = 320;
-    const NOTE_PAD_X = 42 + 26 + 6; // left + right padding of the note, plus its scrollbar
-    const NOTE_PAD_Y = 30 + 22 + 62; // top + bottom padding, plus the name line
-
-    const container = document.getElementById("cardsContainer");
-    if (!container) return;
-
-    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-    let cards = []; // { el, mem, scale, flipped, ... }
-    let zTop = 10;
-    let drag = null;
-    let resize = null;
-
-    const fontFor = (len) => (len <= 120 ? 26 : len <= 400 ? 21 : len <= 800 ? 19 : 17);
-
-    const setSize = (c, w, h) => {
-      c.el.style.width = `${w}px`;
-      c.el.style.height = `${h}px`;
-      c.el.style.setProperty("--w", `${w}px`);
-      c.el.style.setProperty("--h", `${h}px`);
-    };
-
-    const place = (c, x, y) => {
-      c.el.style.left = `${x}px`;
-      c.el.style.top = `${y}px`;
-    };
-
-    const pos = (c) => ({ x: parseFloat(c.el.style.left) || 0, y: parseFloat(c.el.style.top) || 0 });
-
-    const keepInside = (c, w, h) => {
-      const p = pos(c);
-      place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
-    };
-
-    const measurer = document.createElement("div");
-    measurer.className = "rm-measure";
-    container.appendChild(measurer);
-
-    const readSize = (c) => {
-      const w = Math.min(READ_MAX_W, container.clientWidth - 24);
-      const font = fontFor(c.mem.text.length);
-      measurer.style.width = `${w - NOTE_PAD_X}px`;
-      measurer.style.fontSize = `${font}px`;
-      measurer.textContent = c.mem.text;
-      const need = measurer.offsetHeight + NOTE_PAD_Y;
-      const h = clamp(need, READ_MIN_H, Math.min(READ_MAX_H, container.clientHeight - 24));
-      return { w, h, font };
-    };
-
-    const updateMore = (c) => {
-      const note = c.el.querySelector(".rm-note");
-      const wrap = c.el.querySelector(".rm-scroll");
-      wrap.classList.toggle("has-more", note.scrollTop + note.clientHeight < note.scrollHeight - 4);
-    };
-
-    const open = (c) => {
-      cards.forEach((o) => o !== c && o.flipped && close(o));
-      const { w, h, font } = readSize(c);
-      c.el.style.setProperty("--read-font", `${font}px`);
-      c.flipped = true;
-      c.el.classList.add("flipped");
-      c.el.setAttribute("aria-expanded", "true");
-      c.el.style.zIndex = ++zTop;
-      const p = pos(c);
-      c.home = { x: p.x, y: p.y }; // remember where it was, close() puts it back here
-      place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
-      setSize(c, w, h);
-      setTimeout(() => updateMore(c), 480);
-    };
-
-    function close(c) {
-      c.flipped = false;
-      c.el.classList.remove("flipped");
-      c.el.setAttribute("aria-expanded", "false");
-      const w = BASE_W * c.scale;
-      const h = BASE_H * c.scale;
-      setSize(c, w, h);
-      if (c.home) {
-        place(c, c.home.x, c.home.y);
-        c.home = null;
+        keepInside(c, w, h);
       }
-      keepInside(c, w, h);
-    }
 
-    const startDrag = (e) => {
-      if (e.button !== 0) return;
-      const c = cards.find((k) => k.el === e.currentTarget);
-      e.preventDefault();
-      c.el.setPointerCapture(e.pointerId);
-      c.el.style.zIndex = ++zTop;
-      const p = pos(c);
-      drag = { c, sx: e.clientX, sy: e.clientY, x: p.x, y: p.y, moved: false, t: e.pointerType === "touch" ? 10 : 5 };
-    };
+      const startDrag = (e) => {
+        if (e.button !== 0) return;
+        const c = cards.find((k) => k.el === e.currentTarget);
+        e.preventDefault();
+        c.el.setPointerCapture(e.pointerId);
+        c.el.style.zIndex = ++zTop;
+        const p = pos(c);
+        drag = { c, sx: e.clientX, sy: e.clientY, x: p.x, y: p.y, moved: false, t: e.pointerType === "touch" ? 10 : 5 };
+      };
 
-    const moveDrag = (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.sx;
-      const dy = e.clientY - drag.sy;
-      if (!drag.moved) {
-        if (Math.hypot(dx, dy) <= drag.t) return;
-        drag.moved = true;
-        drag.c.el.classList.add("dragging");
+      const moveDrag = (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.sx;
+        const dy = e.clientY - drag.sy;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) <= drag.t) return;
+          drag.moved = true;
+          drag.c.el.classList.add("dragging");
         }
-      const el = drag.c.el;
-      place(drag.c, clamp(drag.x + dx, 0, container.clientWidth - el.offsetWidth), clamp(drag.y + dy, 0, container.clientHeight - el.offsetHeight));
-    };
+        const el = drag.c.el;
+        place(drag.c, clamp(drag.x + dx, 0, container.clientWidth - el.offsetWidth), clamp(drag.y + dy, 0, container.clientHeight - el.offsetHeight));
+      };
 
-    const endDrag = (e) => {
-      if (!drag) return;
-      const { c, moved } = drag;
-      drag = null;
-      c.el.classList.remove("dragging");
-      if (!moved && !c.flipped && !e.target.closest(".rm-resize")) open(c);
-    };
+      const endDrag = (e) => {
+        if (!drag) return;
+        const { c, moved } = drag;
+        drag = null;
+        c.el.classList.remove("dragging");
+        if (!moved && !c.flipped && !e.target.closest(".rm-resize")) open(c);
+      };
 
-    const startResize = (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const c = cards.find((k) => k.el === e.currentTarget.closest(".rm-card"));
-      e.currentTarget.setPointerCapture(e.pointerId);
-      c.el.classList.add("resizing");
-      c.el.style.zIndex = ++zTop;
-      resize = { c, sx: e.clientX, sy: e.clientY, scale: c.scale };
-    };
+      const startResize = (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const c = cards.find((k) => k.el === e.currentTarget.closest(".rm-card"));
+        e.currentTarget.setPointerCapture(e.pointerId);
+        c.el.classList.add("resizing");
+        c.el.style.zIndex = ++zTop;
+        resize = { c, sx: e.clientX, sy: e.clientY, scale: c.scale };
+      };
 
-    const moveResize = (e) => {
-      if (!resize) return;
-      const c = resize.c;
-      const ds = ((e.clientX - resize.sx) * BASE_W + (e.clientY - resize.sy) * BASE_H) / (BASE_W * BASE_W + BASE_H * BASE_H);
-      const s = clamp(resize.scale + ds, MIN_SCALE, MAX_SCALE);
-      c.scale = s;
-      setSize(c, BASE_W * s, BASE_H * s);
-      keepInside(c, BASE_W * s, BASE_H * s); // only moves the card when it would leave the board
-    };
+      const moveResize = (e) => {
+        if (!resize) return;
+        const c = resize.c;
+        const ds = ((e.clientX - resize.sx) * BASE_W + (e.clientY - resize.sy) * BASE_H) / (BASE_W * BASE_W + BASE_H * BASE_H);
+        const s = clamp(resize.scale + ds, MIN_SCALE, MAX_SCALE);
+        c.scale = s;
+        setSize(c, BASE_W * s, BASE_H * s);
+        keepInside(c, BASE_W * s, BASE_H * s); // only moves the card when it would leave the board
+      };
 
-    const endResize = () => {
-      if (!resize) return;
-      resize.c.el.classList.remove("resizing");
-      resize = null;
-    };
+      const endResize = () => {
+        if (!resize) return;
+        resize.c.el.classList.remove("resizing");
+        resize = null;
+      };
 
-    const build = (mem, i) => {
-      const el = document.createElement("div");
-      el.className = "rm-card";
-      el.id = `card-${mem.id}`;
-      el.tabIndex = 0;
-      el.setAttribute("role", "button");
-      el.setAttribute("aria-expanded", "false");
-      el.setAttribute("aria-label", `${mem.title}. Press Enter to read the message.`);
-      el.style.setProperty("--mag", MAGNETS[i % MAGNETS.length]);
-      el.style.setProperty("--tilt", `${TILTS[i % TILTS.length]}deg`);
+      const build = (mem, i) => {
+        const el = document.createElement("div");
+        el.className = "rm-card";
+        el.id = `card-${mem.id}`;
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-expanded", "false");
+        el.setAttribute("aria-label", `${mem.title}. Press Enter to read the message.`);
+        el.style.setProperty("--mag", MAGNETS[i % MAGNETS.length]);
+        el.style.setProperty("--tilt", `${TILTS[i % TILTS.length]}deg`);
 
-      el.innerHTML = `
+        el.innerHTML = `
         <span class="rm-magnet"></span>
         <div class="rm-inner">
           <div class="rm-face rm-front">
@@ -3581,88 +3740,88 @@
           </div>
         </div>`;
 
-      const c = { el, mem, scale: 1, flipped: false };
+        const c = { el, mem, scale: 1, flipped: false };
 
-      el.addEventListener("pointerdown", startDrag);
-      el.addEventListener("pointermove", moveDrag);
-      el.addEventListener("pointerup", endDrag);
-      el.addEventListener("pointercancel", endDrag);
-      el.addEventListener("keydown", (e) => {
-        if (e.target !== el) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          c.flipped ? close(c) : open(c);
+        el.addEventListener("pointerdown", startDrag);
+        el.addEventListener("pointermove", moveDrag);
+        el.addEventListener("pointerup", endDrag);
+        el.addEventListener("pointercancel", endDrag);
+        el.addEventListener("keydown", (e) => {
+          if (e.target !== el) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            c.flipped ? close(c) : open(c);
+          }
+        });
+
+        const handle = el.querySelector(".rm-resize");
+        handle.addEventListener("pointerdown", startResize);
+        handle.addEventListener("pointermove", moveResize);
+        handle.addEventListener("pointerup", endResize);
+        handle.addEventListener("pointercancel", endResize);
+
+        const closeBtn = el.querySelector(".rm-close");
+        closeBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+        closeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          close(c);
+          el.focus({ preventScroll: true });
+        });
+        const note = el.querySelector(".rm-note");
+        note.addEventListener("pointerdown", (e) => e.stopPropagation());
+        note.addEventListener("scroll", () => updateMore(c), { passive: true });
+
+        container.appendChild(el);
+        return c;
+      };
+
+      const layout = () => {
+        container.querySelectorAll(".rm-card").forEach((n) => n.remove());
+        cards = MEMORIES.map(build);
+
+        const cw = container.clientWidth;
+        const perRow = Math.max(1, Math.min(MAX_COLS, Math.floor((cw + GAP) / (BASE_W + GAP))));
+        const rows = Math.ceil(cards.length / perRow);
+        container.style.minHeight = `${rows * (BASE_H + GAP) - GAP + 40}px`;
+
+        const rowW = perRow * BASE_W + (perRow - 1) * GAP;
+        const startX = (cw - rowW) / 2;
+        cards.forEach((c, i) => {
+          setSize(c, BASE_W, BASE_H);
+          place(c, startX + (i % perRow) * (BASE_W + GAP), 20 + Math.floor(i / perRow) * (BASE_H + GAP));
+        });
+      };
+
+      layout();
+
+      let resizeTimer;
+      let lastWidth = container.clientWidth;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (container.clientWidth === lastWidth) return;
+          lastWidth = container.clientWidth;
+          layout();
+        }, 250);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const o = cards.find((c) => c.flipped);
+        if (o) {
+          close(o);
+          o.el.focus({ preventScroll: true });
         }
       });
-
-      const handle = el.querySelector(".rm-resize");
-      handle.addEventListener("pointerdown", startResize);
-      handle.addEventListener("pointermove", moveResize);
-      handle.addEventListener("pointerup", endResize);
-      handle.addEventListener("pointercancel", endResize);
-
-      const closeBtn = el.querySelector(".rm-close");
-      closeBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-      closeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        close(c);
-        el.focus({ preventScroll: true });
+      container.addEventListener("pointerdown", (e) => {
+        if (e.target !== container) return;
+        cards.forEach((c) => c.flipped && close(c));
       });
-      const note = el.querySelector(".rm-note");
-      note.addEventListener("pointerdown", (e) => e.stopPropagation());
-      note.addEventListener("scroll", () => updateMore(c), { passive: true });
 
-      container.appendChild(el);
-      return c;
-    };
-
-    const layout = () => {
-      container.querySelectorAll(".rm-card").forEach((n) => n.remove());
-      cards = MEMORIES.map(build);
-
-      const cw = container.clientWidth;
-      const perRow = Math.max(1, Math.min(MAX_COLS, Math.floor((cw + GAP) / (BASE_W + GAP))));
-      const rows = Math.ceil(cards.length / perRow);
-      container.style.minHeight = `${rows * (BASE_H + GAP) - GAP + 40}px`;
-
-      const rowW = perRow * BASE_W + (perRow - 1) * GAP;
-      const startX = (cw - rowW) / 2;
-      cards.forEach((c, i) => {
-        setSize(c, BASE_W, BASE_H);
-        place(c, startX + (i % perRow) * (BASE_W + GAP), 20 + Math.floor(i / perRow) * (BASE_H + GAP));
+      container.addEventListener("contextmenu", (e) => {
+        if (e.target.closest(".rm-card")) e.preventDefault();
       });
-    };
-
-    layout();
-
-    let resizeTimer;
-    let lastWidth = container.clientWidth;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (container.clientWidth === lastWidth) return;
-        lastWidth = container.clientWidth;
-        layout();
-      }, 250);
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const o = cards.find((c) => c.flipped);
-      if (o) {
-        close(o);
-        o.el.focus({ preventScroll: true });
-      }
-    });
-    container.addEventListener("pointerdown", (e) => {
-      if (e.target !== container) return;
-      cards.forEach((c) => c.flipped && close(c));
-    });
-
-    container.addEventListener("contextmenu", (e) => {
-      if (e.target.closest(".rm-card")) e.preventDefault();
-    });
-  })();
+    })();
   }
 
   // ---------------------------------------------------------------------------
@@ -3681,7 +3840,7 @@
 
       const emailReady = loadScript(LIBS.emailjs)
         .then(() => emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }))
-        .catch(() => {});
+        .catch(() => { });
 
       // Errors only; success is shown by the letter/envelope animation.
       const showError = (text) => {
@@ -3810,115 +3969,6 @@
         bubble.innerHTML = messages[msgIndex];
       }, 3500);
     });
-  }
-
-  // ---------------------------------------------------------------------------
-  // Section navigator
-  // ---------------------------------------------------------------------------
-  {
-    const SECTIONS = [
-      { label: "Home", target: null },
-      { label: "About", target: ".About" },
-      { label: "Career", target: ".career" },
-      { label: "Projects", target: ".projects" },
-      { label: "Skills", target: ".skills" },
-      { label: "Contact", target: ".contact" },
-    ];
-
-    const circle = document.querySelector(".progress-wrap");
-    if (circle) {
-      circle.setAttribute("role", "button");
-      circle.setAttribute("aria-label", "Open section navigator");
-      circle.setAttribute("aria-expanded", "false");
-      const icon = document.createElement("span");
-      icon.className = "nav-icon";
-      circle.append(icon);
-
-      const panel = document.createElement("nav");
-      panel.className = "site-nav";
-      panel.setAttribute("aria-label", "Sections");
-      const title = document.createElement("h4");
-      title.textContent = "Jump to";
-      const list = document.createElement("ul");
-      const foot = document.createElement("p");
-      foot.textContent = "Click a section · Esc to close";
-
-      const rows = SECTIONS.map((s, i) => {
-        const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.innerHTML = `<u>${i + 1}</u><span></span><s>you are here</s>`;
-        btn.querySelector("span").textContent = s.label;
-        btn.addEventListener("click", () => go(s));
-        li.append(btn);
-        list.append(li);
-        return { s, btn };
-      });
-      panel.append(title, list, foot);
-      document.body.append(panel);
-
-      const findCurrent = () => {
-        const line = window.innerHeight * 0.4;
-        let idx = 0;
-        SECTIONS.forEach((s, i) => {
-          if (!s.target) return;
-          const el = document.querySelector(s.target);
-          if (el && el.getBoundingClientRect().top <= line) idx = i;
-        });
-        rows.forEach((r, i) => r.btn.classList.toggle("current", i === idx));
-      };
-
-      let isOpen = false;
-      let queued = false;
-      const onScroll = () => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          if (isOpen) findCurrent();
-        });
-      };
-
-      const open = () => {
-        if (isOpen) return;
-        isOpen = true;
-        findCurrent();
-        panel.classList.add("open");
-        circle.classList.add("nav-open");
-        circle.setAttribute("aria-expanded", "true");
-        window.addEventListener("scroll", onScroll, { passive: true });
-      };
-
-      const close = () => {
-        if (!isOpen) return;
-        isOpen = false;
-        panel.classList.remove("open");
-        circle.classList.remove("nav-open");
-        circle.setAttribute("aria-expanded", "false");
-        window.removeEventListener("scroll", onScroll);
-      };
-
-      function go(s) {
-        close();
-        if (!s.target) {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
-        const el = document.querySelector(s.target);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-
-      circle.addEventListener("click", (e) => {
-        e.stopPropagation();
-        isOpen ? close() : open();
-      });
-      document.addEventListener("pointerdown", (e) => {
-        if (isOpen && !panel.contains(e.target) && !circle.contains(e.target)) close();
-      });
-      window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") close();
-      });
-    }
   }
 
 })();
