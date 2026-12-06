@@ -282,6 +282,7 @@
       { label: "About", target: ".About" },
       { label: "Career", target: ".career" },
       { label: "Projects", target: ".projects" },
+      { label: "Services", target: ".treasure" },
       { label: "Skills", target: ".skills" },
       { label: "Contact", target: ".contact" },
     ];
@@ -389,17 +390,16 @@
     // Words that change after "Software Engineer" (edit the list)
     const ROLES = [
       "Mern Stack Developer",
-      "Data Scientist",
+      "Data Engineer",
       "Data Analyst",
-      "Machine Learning Engineer",
+      "Power BI Developer",
+      "Data Scientist",
       "AI Engineer",
+      "Machine Learning Engineer",
+      "Deep Learning Engineer",
       "Problem Solver",
-      "Competitive Programmer",
-      "Critical Thinker",
       "Freelancer",
       "Video Editor",
-      "Passionate Person",
-      "Knowledge Seeker",
     ];
 
     // Icon row. Each icon: { title, href, icon, bg, size, white }
@@ -1462,7 +1462,7 @@
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/MohamedSamir.png",
+        src: "./Assets/Images/About-Me/Mohamed Samir.png",
         label: "My Name is",
         addBorder: true,
         width: 200,
@@ -1470,19 +1470,11 @@
       },
       {
         type: "sticker",
-        src: "./Assets/Images/About-Me/Albert.png",
+        src: "./Assets/Images/About-Me/Albert Frankenstein.png",
         label: "My Name is",
         addBorder: true,
         width: 200,
-        msg: "Albert",
-      },
-      {
-        type: "sticker",
-        src: "./Assets/Images/About-Me/Frankenstein.png",
-        label: "My Name is",
-        addBorder: true,
-        width: 200,
-        msg: "Frankenstein",
+        msg: "Albert Frankenstein",
       },
       {
         type: "sticker",
