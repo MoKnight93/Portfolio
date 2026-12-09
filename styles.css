@@ -5021,6 +5021,56 @@ section.remarkable {
   line-height: 32px;
 }
 
+/* connect link: a taped yellow tag on the back of the card (only when a person has a link) */
+.rm-linkrow {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 10px;
+}
+
+.rm-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 16px 5px;
+  font-family: "Kalam", cursive;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  color: #1f2a44;
+  background: #ffe27a;
+  border-radius: 2px;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.3);
+  transform: rotate(-3deg);
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.rm-link::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 54px;
+  height: 16px;
+  margin-left: -27px;
+  transform: rotate(-4deg);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0);
+}
+
+.rm-link:hover {
+  transform: rotate(0deg) scale(1.07);
+}
+
+.rm-link:focus-visible {
+  outline: 3px solid #4b73ff;
+  outline-offset: 4px;
+}
+
 section.remarkable.bg-ready {
   background-image: url("./Assets/Images/board.jpg");
 }

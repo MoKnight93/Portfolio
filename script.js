@@ -11,6 +11,15 @@
     showOnce: true,               // true = only once per browser session (a new tab / window shows it again)
   };
 
+  // Start-up images register here with pageReady(promise); the loader stays until all are done (or maxMs).
+  const pending = new Set();
+  window.pageReady = (p) => {
+    const q = Promise.resolve(p).catch(() => { });
+    pending.add(q);
+    q.then(() => pending.delete(q));
+    return p;
+  };
+
   const el = document.getElementById("loader");   // the markup lives in index.html
   if (!el) return;
   const html = document.documentElement;
@@ -30,7 +39,7 @@
   bg.onerror = () => { image.classList.add("ready"); tick(); };   // picture missing: still run the effect on black
   bg.src = picture;
 
-  // real loading: your list of images + the window load event
+  // real loading: the window load event + every image registered with pageReady
   const start = performance.now();
   const total = 2;                                 // the picture + the window load
   if (document.readyState === "complete") tick();
@@ -44,11 +53,11 @@
     setTimeout(() => { html.classList.remove("ld-lock"); el.remove(); }, 900);
   };
 
-  // wait until everything is loaded AND minMs has passed (or maxMs is reached)
+  // wait for: window load + every pageReady item + minMs (or give up at maxMs)
   const check = () => {
     if (finished) return;
     const t = performance.now() - start;
-    if ((loaded >= total && t >= C.minMs) || t >= C.maxMs) finish();
+    if ((loaded >= total && pending.size === 0 && t >= C.minMs) || t >= C.maxMs) finish();
     else setTimeout(check, 100);
   };
   check();
@@ -139,24 +148,32 @@
   // Runs `fn` right after the current task (no waiting for idle time).
   const idle = (fn) => setTimeout(fn, 0);
 
-  // Runs `run` right away. Only the footer still waits until it gets within `margin` of the viewport.
-  const whenNear = (el, run, margin = "350px") => {
-    const isFooter = el && el.matches("footer.footer");
-    if (!isFooter || !("IntersectionObserver" in window)) return run();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        run();
-      },
-      { rootMargin: margin },
-    );
-    observer.observe(el);
-  };
+  // No lazy loading: everything starts right away.
+  const whenNear = (el, run) => run();
+
+  // Resolves true when an image is downloaded and decoded (false if it fails; never blocks the loader).
+  const imageReady = (src) =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => (img.decode ? img.decode().then(() => resolve(true), () => resolve(true)) : resolve(true));
+      img.onerror = () => resolve(false);
+      img.src = src;
+    });
+  // Same for an <img> element already created (call it BEFORE setting src).
+  const imgDone = (img) =>
+    new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    });
+  // The loading screen waits for everything registered with pageReady(...).
+  const pageReady = window.pageReady;
+  if (document.fonts) pageReady(document.fonts.ready);
 
   // Draws a white outline around the shape of a PNG (used by stickers and collectibles).
   // Falls back to the plain image if it can't be loaded or the canvas is blocked.
-  // Jobs run one at a time, each in its own idle slot, so they never create a long task.
+  // Downloads all start at once; only the drawing runs one at a time (each in its own idle slot),
+  // so it never creates a long task.
   const contourQueue = [];
   let contourRunning = false;
   const pumpContours = () => {
@@ -173,15 +190,16 @@
 
   const addContourBorder = (src, size, borderPx, extraPad) =>
     new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src; // download starts now, so all images load in parallel
+
       const job = (done) => {
         const finish = (value) => {
           resolve(value);
           done();
         };
-        const img = new Image();
-        img.decoding = "async";
-        img.onerror = () => finish(src);
-        img.onload = () => {
+        const draw = () => {
           try {
             const pad = borderPx + extraPad;
             const scale = Math.min(
@@ -222,8 +240,15 @@
             finish(src);
           }
         };
-        img.src = src;
+
+        if (img.complete) {
+          img.naturalWidth ? draw() : finish(src);
+        } else {
+          img.onload = draw;
+          img.onerror = () => finish(src);
+        }
       };
+
       contourQueue.push(job);
       pumpContours();
     });
@@ -236,6 +261,8 @@
       const el = document.querySelector(selector);
       if (el) el.classList.add("bg-ready");
     });
+    pageReady(imageReady("./Assets/Images/corkboard.jpg"));
+    pageReady(imageReady("./Assets/Images/board.jpg"));
   }
 
   // ---------------------------------------------------------------------------
@@ -459,6 +486,7 @@
         img.decoding = "async";
         img.alt = s.title;
         const named = isName(s.icon);
+        pageReady(imgDone(img));
         img.src = named ? "https://cdn.jsdelivr.net/npm/simple-icons@v10/icons/" + s.icon + ".svg" : s.icon;
         if (s.bg) {
           const tile = document.createElement("span");
@@ -1331,6 +1359,7 @@
       img.decoding = "async";
       try {
         img.src = await addContourBorder(item.src, 300, 300 * 0.028, 4);
+        if (img.decode) await img.decode().catch(() => { });
       } catch (err) {
         img.src = item.src; // outline failed: show the plain picture instead of nothing
       }
@@ -1351,7 +1380,7 @@
 
     collectibles.forEach((item) => {
       const section = document.querySelector(item.sectionClass);
-      if (section) whenNear(section, () => idle(() => place(item, section)));
+      if (section) idle(() => pageReady(place(item, section)));
     });
   }
 
@@ -1367,6 +1396,9 @@
         { url: "./Assets/Images/Photos/20251003_102256.jpg", name: "4" },
         { url: "./Assets/Images/Photos/IMG-20251007-WA0002.jpg", name: "5" },
       ];
+
+      myPhotos.forEach((p) => pageReady(imageReady(p.url)));
+      pageReady(imageReady("./Assets/Images/cardback.png"));
 
       const MISMATCH_DELAY = 1000;
       const MATCH_DELAY = 600;
@@ -1424,7 +1456,7 @@
         element.setAttribute("tabindex", "0");
         element.innerHTML = `
         <div class="card-back"></div>
-        <div class="card-front"><img src="${photo.url}" alt="Photo ${photo.name}"></div>
+        <div class="card-front"><img src="${photo.url}" alt="Photo ${photo.name}" decoding="async"></div>
       `;
 
         const card = {
@@ -1781,12 +1813,16 @@
           img.src = it.src;
           el.appendChild(img);
           if (it.addBorder) {
-            addContourBorder(it.src, 300, 300 * 0.045, 6).then((out) => {
-              if (out !== it.src) img.src = out;
-            });
-          }
+            pageReady(
+              addContourBorder(it.src, 300, 300 * 0.045, 6).then((out) => {
+                if (out !== it.src) img.src = out;
+                return img.decode ? img.decode().catch(() => { }) : undefined;
+              }),
+            );
+          } else pageReady(imageReady(it.src));
         } else {
           el.innerHTML = `<div class="frame"><div class="photo" style="background-image:url('${it.src}')"></div></div>`;
+          pageReady(imageReady(it.src));
         }
 
         itemData.set(el, it);
@@ -2378,6 +2414,7 @@
         const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
         const opened = new Set();
         let guideTimer;
+        [IMG.coin, IMG.closed, IMG.open].forEach((src) => pageReady(imageReady(src)));
 
         // keep the map's real proportions (the map itself is a CSS background)
         const bg = getComputedStyle(box).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
@@ -2385,6 +2422,7 @@
           const probe = new Image();
           probe.onload = () => { box.style.aspectRatio = probe.naturalWidth + " / " + probe.naturalHeight; };
           probe.src = bg[1];
+          pageReady(imageReady(bg[1]));
         }
 
         const coin = document.createElement("button");
@@ -2641,10 +2679,10 @@
           const die = document.createElement("div");
           die.className = "skill-die";
           const img = document.createElement("img");
+          pageReady(imgDone(img));
           img.src = iconUrl(item.icon);
           img.alt = item.name;
           img.width = img.height = 48;
-          img.loading = "lazy";
           img.decoding = "async";
           die.appendChild(img);
 
@@ -2739,6 +2777,7 @@
         poster.setAttribute("aria-label", `Read ${comic.title}`);
 
         const img = make("img");
+        pageReady(imgDone(img));
         img.src = comic.cover;
         img.alt = `${comic.title} cover`;
         img.decoding = "async";
@@ -3344,6 +3383,11 @@
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll);
 
+      // warm every portrait (png, then webp, jpg, jpeg: the same order the cards use)
+      const warm = (h, i = 0) =>
+        i >= EXTS.length ? 0 : imageReady(h.portrait + "." + EXTS[i]).then((ok) => ok || warm(h, i + 1));
+      HEROES.forEach((h) => pageReady(/\.(png|webp|jpe?g)$/i.test(h.portrait) ? imageReady(h.portrait) : warm(h)));
+
       renderRoster();
       toPick();
     })();
@@ -3499,6 +3543,9 @@
   // ---------------------------------------------------------------------------
   {
     (() => {
+      // Each person can have an optional link (shown as a taped "Say hi" tag on the back of the card):
+      //   "link": { "url": "https://www.linkedin.com/in/...", "label": "Connect on LinkedIn" }
+      // label is only the tooltip / screen-reader text. No link = no tag.
       const MEMORIES = [
         {
           "id": 1,
@@ -3511,27 +3558,31 @@
           "id": 2,
           "title": "Eng. Mahmoud Farag",
           "role": "AI Instructor · NTI x Huawei",
+          "link": { "url": "https://www.linkedin.com/in/m-farag/"},
           "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExazJhN2lxYjdjdzluMHh3Y2d2aGx5aGdoeWp6amd0enM1NjA5Y2MybiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7xkxbhryQO7hm/giphy.gif",
           "text": "I had always wanted to try learning AI, so I decided to apply for an NTI x Huawei course that lasted for a month, hoping that I could at least understand the basics or maybe even build a model. I was honestly surprised when I found out that Eng. Mahmoud was going to be our instructor. What an amazing coincidence — having one of the most talented and knowledgeable AI experts in Egypt as your instructor is something I truly did not expect. In less than a month, I was able to build my first AI model and, more importantly, understand the fundamentals of ML and DL and what AI actually means and how the field works. That month made the path ahead much clearer and made it much easier for me to continue learning and exploring areas like CV, NLP, and RAG. Even now, I feel that this experience helped me understand nearly 60% of the AI field and played a huge role in shaping where I am today in this field. I am genuinely grateful for everything you taught me and for the impact you had on my journey in AI"
         },
         {
           "id": 3,
           "title": "Eng. Esraa Eleraky",
-          "role": "Data Analysis Instructor",
+          "role": "Data Analysis Instructor · NTI",
+          "link": { "url": "https://www.linkedin.com/in/esraaeleraky/"},
           "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h2ZjcxaGdheDg2aHNsbWcxZGU2aTAxNWxmY3Q4MTdiZmNsbWYyYyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fox4oWLsNMKD3QubO3/giphy.gif",
           "text": "Thank you for everything you gave us and taught us in the field of Data Analysis"
         },
         {
           "id": 4,
           "title": "Ms. Nahla Fayyad",
-          "role": "Soft-skills Instructor",
+          "role": "Soft-skills Instructor · NTI",
+          "link": { "url": "https://www.linkedin.com/in/nahla-fayyad/"},
           "image": "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aTR0MzRjNmxjNmQ2bmU2Z2h6eG5nd25qM3dnaGhkYzZqdnBiNHpoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/1PB2ZpDj3CwPtaUW1l/giphy.gif",
           "text": "There is honestly no single description that could fully capture the kind of person you are. You are a lawyer, a creative artist, a voice actress, a legal affairs manager for several companies, and a soft-skills lecturer. But beyond all of these titles, you are an intelligent, kind, friendly, ambitious, cheerful, passionate, and genuinely helpful person. You are the kind of person people simply want to talk to. You never hesitate to offer help when someone needs it, and it is easy to understand why everyone seems to love you, because you truly care about the people around you. Four sessions were enough for me to realize that you are the kind of person I wish I had known much earlier. Even though the time was short, the impression you left was much bigger than the number of sessions we had. I know that some problems happened with some people, and they were things none of us wanted to happen. On behalf of all of us, I would like to sincerely apologize that this period was not the way you hoped or wished it would be. I truly hope you find your passion again in everything you love, and that you achieve even greater success in everything you pursue. I hope you accomplish your dreams and continue being the amazing person you are. Thank you for everything you gave us, and I genuinely wish you nothing but the best in whatever comes next."
         },
         {
           "id": 5,
           "title": "Eng. Basma Abdel Halim",
-          "role": "MERN Stack Development Instructor",
+          "role": "MERN Stack Development Instructor · DEPI Scholarship",
+          "link": { "url": "https://www.linkedin.com/in/basmaabdelhalem/"},
           "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2R5eXA0aXAzZHl4eDkxdjFnbmFqYmp0Z2wyYXllamg2cTVwdHdrMSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NSRPQHOnHwV7M8siam/giphy.gif",
           "text": "Over the scholarship of six months, I completed my journey of learning MERN Stack Development and built more than five projects, including a graduation project that won the award for Best Web Project across the entire scholarship program, along with financial rewards and official certificates from the Ministry. None of this would have been possible without Allah’s grace first, and then your effort, guidance, teaching, and dedication throughout this journey, Eng. Basma. Thank you so much for everything you taught us, for your support, and for all the effort you put into helping us reach this point. I truly appreciate everything you did for us, and I will always be grateful for the role you played in my journey."
         },
@@ -3539,6 +3590,7 @@
           "id": 6,
           "title": "Eng. George Samuel",
           "role": "AI Instructor · DEPI Scholarship x AMIT",
+          "link": { "url": "https://www.linkedin.com/in/george-samueil/"},
           "image": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzFoOGEwbjVicmJoc3N4dW5jeHFwZjBjaHdzanptdWJ2MzRsYWk5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RSnbPf5osSUKMdzwog/giphy.gif",
           "text": "I have always believed that truly great people are not only good at what they do, but also try to share what they have learned so others can benefit from it. They are willing to invest their time and effort into making sure they provide the best they can. People like that are not easy to come across, and you do not always get the chance to meet or work with them. I consider myself lucky to have met and learned from someone who deserves much more than just a simple “thank you” for everything he has done. Eng. George, it was truly an honor to learn from you and to have the chance to work with such an amazing and dedicated person. Thank you for everything you provided for us throughout the six-month AI scholarship, from organizing and preparing the data all the way to understanding how to build a model that solves a problem in the best possible way. Your effort, dedication, and knowledge made a real difference in my learning journey, and I am genuinely grateful for everything you taught us."
         },
@@ -3546,8 +3598,18 @@
           "id": 7,
           "title": "Prof. Mohamed Zorkany",
           "role": "Computer Vision and Natural Language Processing Lecturer · NTI",
+          "link": { "url": "https://www.linkedin.com/in/mohamed-zorkany-b64659207/"},
           "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGppOHI5OTV5eTgybzl1dmt2bnhkZHl6a3J2N2o5cXh6NTlicWJyNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/9xqCs4DOwsmILm7Ohx/giphy.gif",
           "text": "It is definitely possible to walk your path alone in pursuit of what you want to achieve, but having someone to guide and support you can not only help you reach your destination faster, but can also help you go much further than you ever could have on your own. That is exactly what I can say to express my respect and gratitude to Professor Mohamed Zorkany. Those 60 hours were truly intense and exhausting, but at the same time, they were incredibly valuable and rewarding, especially in the fields of Computer Vision and Natural Language Processing. Thank you for your time, effort, knowledge, and guidance. I genuinely hope I get the opportunity to learn from you again someday."
+        },
+        {
+          "id": 8,
+          "title": "Eng. Esraa Sherif",
+          "role": "Data Analysis Instructor · Creativa",
+          "link": { "url": "https://www.linkedin.com/in/esraasherif/"},
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2t3ZXN3dHEzM3o1d2NucXJqZHdoOGRrcTQycGxuNGRiZ2NtNWxnaSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Cmr1OMJ2FN0B2/giphy.gif",
+          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2I4dmZyeWllYXl0c2ZyM3J3cmJxMWQxOGF4cTYwcjJhbjZxMWJrbCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/YAWqK1TROp77LgS6tH/giphy.gif",
+          "text": "Th"
         },
       ];
 
@@ -3565,6 +3627,7 @@
       const READ_MIN_H = 320;
       const NOTE_PAD_X = 42 + 26 + 6; // left + right padding of the note, plus its scrollbar
       const NOTE_PAD_Y = 30 + 22 + 62; // top + bottom padding, plus the name line
+      const LINK_ROW = 50; // extra height of a card that has a link tag
 
       const container = document.getElementById("cardsContainer");
       if (!container) return;
@@ -3608,7 +3671,7 @@
         measurer.style.width = `${w - NOTE_PAD_X}px`;
         measurer.style.fontSize = `${font}px`;
         measurer.textContent = c.mem.text;
-        const need = measurer.offsetHeight + NOTE_PAD_Y;
+        const need = measurer.offsetHeight + NOTE_PAD_Y + (c.mem.link ? LINK_ROW : 0);
         const h = clamp(need, READ_MIN_H, Math.min(READ_MAX_H, container.clientHeight - 24));
         return { w, h, font };
       };
@@ -3619,6 +3682,12 @@
         wrap.classList.toggle("has-more", note.scrollTop + note.clientHeight < note.scrollHeight - 4);
       };
 
+      // the link can only be reached with the keyboard while its card is open
+      const setLinkFocusable = (c, on) => {
+        const lk = c.el.querySelector(".rm-link");
+        if (lk) lk.tabIndex = on ? 0 : -1;
+      };
+
       const open = (c) => {
         cards.forEach((o) => o !== c && o.flipped && close(o));
         const { w, h, font } = readSize(c);
@@ -3627,6 +3696,7 @@
         c.el.classList.add("flipped");
         c.el.setAttribute("aria-expanded", "true");
         c.el.style.zIndex = ++zTop;
+        setLinkFocusable(c, true);
         const p = pos(c);
         c.home = { x: p.x, y: p.y }; // remember where it was, close() puts it back here
         place(c, clamp(p.x, 0, Math.max(0, container.clientWidth - w)), clamp(p.y, 0, Math.max(0, container.clientHeight - h)));
@@ -3638,6 +3708,7 @@
         c.flipped = false;
         c.el.classList.remove("flipped");
         c.el.setAttribute("aria-expanded", "false");
+        setLinkFocusable(c, false);
         const w = BASE_W * c.scale;
         const h = BASE_H * c.scale;
         setSize(c, w, h);
@@ -3717,6 +3788,10 @@
         el.style.setProperty("--mag", MAGNETS[i % MAGNETS.length]);
         el.style.setProperty("--tilt", `${TILTS[i % TILTS.length]}deg`);
 
+        const linkRow = mem.link && mem.link.url
+          ? `<div class="rm-linkrow"><a class="rm-link" href="${esc(mem.link.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" title="${esc(mem.link.label || "Say hi")}" aria-label="${esc(mem.link.label || "Say hi")}">Say hi ↗</a></div>`
+          : "";
+
         el.innerHTML = `
         <span class="rm-magnet"></span>
         <div class="rm-inner">
@@ -3729,6 +3804,7 @@
             <button class="rm-close" type="button" aria-label="Close message">&#10005;</button>
             <h4>${esc(mem.title)}${mem.role ? `<small>${esc(mem.role)}</small>` : ""}</h4>
             <div class="rm-scroll"><div class="rm-note" tabindex="-1"><p>${esc(mem.text)}</p></div></div>
+            ${linkRow}
           </div>
         </div>`;
 
@@ -3762,6 +3838,10 @@
         const note = el.querySelector(".rm-note");
         note.addEventListener("pointerdown", (e) => e.stopPropagation());
         note.addEventListener("scroll", () => updateMore(c), { passive: true });
+
+        // the link must not start a drag, so the click reaches the <a> and opens the page
+        const lk = el.querySelector(".rm-link");
+        if (lk) lk.addEventListener("pointerdown", (e) => e.stopPropagation());
 
         container.appendChild(el);
         return c;
