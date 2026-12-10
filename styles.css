@@ -1752,23 +1752,24 @@ svg.ico {
 
 .About .note b {
   display: block;
-  font-size: 1.5rem;
-  line-height: 1.1;
   margin-bottom: 4px;
+  line-height: 1.1;
+  font-size: 1.5rem;
   color: black;
   font-weight: bold;
-  /* font-family: "Reenie Beanie", cursive !important; */
-  font-family: "Shantell Sans", cursive !important;
+  /* font-family: "Reenie Beanie", cursive !important;
+  font-family: "Shantell Sans", cursive !important; */
+  font-family: "Patrick Hand", cursive !important;
 }
 
 .About .note span {
-  /* font-weight: bold; */
   line-height: 1.25;
   font-size: 2rem;
-  font-size: 1.5rem;
   color: black;
-  font-family: "Reenie Beanie", cursive !important;
-  font-family: "Shantell Sans", cursive !important;
+  font-weight: bold;
+  /* font-family: "Reenie Beanie", cursive !important;
+  font-family: "Shantell Sans", cursive !important; */
+  font-family: "Patrick Hand", cursive !important;
 }
 
 /* -------------------------------------------------------------------------- */

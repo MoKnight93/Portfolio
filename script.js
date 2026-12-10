@@ -3608,8 +3608,7 @@
           "role": "Data Analysis Instructor · Creativa",
           "link": { "url": "https://www.linkedin.com/in/esraasherif/"},
           "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2t3ZXN3dHEzM3o1d2NucXJqZHdoOGRrcTQycGxuNGRiZ2NtNWxnaSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Cmr1OMJ2FN0B2/giphy.gif",
-          "image": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2I4dmZyeWllYXl0c2ZyM3J3cmJxMWQxOGF4cTYwcjJhbjZxMWJrbCZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/YAWqK1TROp77LgS6tH/giphy.gif",
-          "text": "Th"
+          "text": "I may not always be able to put into words how much effort someone has put into something, but I can always express my appreciation through a sincere thank you. That is simply who I am and how I choose to express my gratitude for the time, effort, and dedication someone puts into helping me or doing something for me. Sometimes, a simple thank you is the most honest way I know to show how much I appreciate someone's efforts. Thank you so much, and I genuinely hope our paths cross again someday."
         },
       ];
 
